@@ -1,5 +1,7 @@
 # Almacén de neumáticos · prototipo
 
+**Abrir en el móvil:** https://raulpergon310.github.io/ubicacion-neumaticos/
+
 Primer prototipo en **Angular 22** de la app móvil para ubicar neumáticos en el almacén.
 Implementa las cuatro pantallas del diseño:
 
