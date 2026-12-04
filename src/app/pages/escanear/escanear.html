@@ -7,15 +7,10 @@
     }
   </div>
 
-  <div class="visor">
-    <div class="rueda" aria-hidden="true"></div>
-    <div class="esquinas" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <div class="laser" aria-hidden="true"></div>
-    <p>{{ ayuda() }}</p>
-  </div>
+  <app-lector [modo]="modo()" [encendido]="camara()" (leido)="procesar($event)" />
 
-  <button type="button" class="btn btn-primario" (click)="simular()">
-    <app-icono nombre="escanear" [tam]="22" />Simular lectura
+  <button type="button" class="btn" [class.btn-primario]="!camara()" [class.btn-secundario]="camara()" (click)="camara.set(!camara())">
+    <app-icono nombre="escanear" [tam]="22" />{{ camara() ? 'Apagar cámara' : 'Encender cámara' }}
   </button>
 
   <form class="manual" (ngSubmit)="buscarCodigo()">
@@ -27,17 +22,16 @@
       <button type="submit">Buscar</button>
     </div>
     <p id="codigo-error" class="error" aria-live="polite">{{ error() }}</p>
-    <p class="pista">Prueba con <code>500000</code> o <code>3528704567891</code></p>
   </form>
 
   <section class="movs">
     <h2 class="titulo-seccion">Últimos movimientos</h2>
     @for (m of movimientos(); track $index) {
-      <div class="mov tarjeta">
-        <span class="delta" [class.salida]="m.cantidad < 0">{{ m.cantidad > 0 ? '+' : '−' }}{{ m.cantidad < 0 ? -m.cantidad : m.cantidad }}</span>
+      <a class="mov tarjeta" [href]="'#/neumatico/' + m.neumaticoId">
+        <span class="delta" [class.salida]="m.cantidad < 0">{{ m.cantidad > 0 ? '+' + m.cantidad : '−' + (-m.cantidad) }}</span>
         <span class="nombre">{{ m.neumatico!.anchoPerfil }} R{{ m.neumatico!.llanta }} {{ m.neumatico!.indiceCarga }}{{ m.neumatico!.codigoVelocidad }} · {{ m.neumatico!.marca }}</span>
         <span class="hueco">{{ m.hueco }}</span>
-      </div>
+      </a>
     } @empty {
       <p class="vacio">Sin movimientos todavía.</p>
     }

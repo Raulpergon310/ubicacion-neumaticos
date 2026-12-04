@@ -77,3 +77,9 @@ footer .btn:disabled { opacity: 0.5; cursor: default; }
 .no-encontrado { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
 .no-encontrado h2 { margin: 0; color: var(--azul); }
 .no-encontrado p { margin: 0; color: var(--texto-2); }
+
+.eprel.sin { color: var(--rojo-oscuro); background: #fde8ea; }
+.nuevo {
+  margin: 0; padding: 10px 14px; border-radius: 10px;
+  background: #e3f3ea; color: #1f6b45; font-size: 15px; font-weight: 600;
+}

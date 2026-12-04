@@ -43,4 +43,23 @@
   <button type="button" class="btn btn-secundario" (click)="imprimir()">
     <app-icono nombre="qr" [tam]="22" />Imprimir etiquetas QR del pasillo
   </button>
+
+  <section class="datos">
+    <h2 class="titulo-seccion">Datos del almacén</h2>
+    <p>Se guardan en este móvil. Ahora hay {{ almacen.neumaticos().length }} referencias.</p>
+    @if (confirmar(); as c) {
+      <div class="confirmar" role="alert">
+        <span>{{ c === 'vaciar' ? '¿Vaciar el almacén? Se borran todas las referencias y movimientos.' : '¿Cargar los datos de ejemplo? Se pierde lo que hayas dado de alta.' }}</span>
+        <div>
+          <button type="button" class="no" (click)="confirmar.set(null)">Cancelar</button>
+          <button type="button" class="si" (click)="aplicar()">Sí, {{ c === 'vaciar' ? 'vaciar' : 'cargar' }}</button>
+        </div>
+      </div>
+    } @else {
+      <div class="acciones">
+        <button type="button" (click)="confirmar.set('vaciar')">Empezar vacío</button>
+        <button type="button" (click)="confirmar.set('ejemplo')">Datos de ejemplo</button>
+      </div>
+    }
+  </section>
 </main>

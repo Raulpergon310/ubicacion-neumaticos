@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { Router, RouterLink } from '@angular/router';
 import { AlmacenService, describirHueco } from '../../core/almacen.service';
 import { Icono } from '../../shared/icono';
+import { urlEprel } from '../../core/codigos';
 
 const NOMBRE_TEMPORADA = { verano: 'Verano', invierno: 'Invierno', todo: 'Todo tiempo' } as const;
 
@@ -18,11 +19,21 @@ export class Resultado {
 
   /** Viene del parámetro de ruta :id (withComponentInputBinding). */
   readonly id = input.required<string>();
+  /** ?nuevo=1 cuando venimos de dar de alta */
+  readonly nuevo = input<string>();
 
   protected readonly n = computed(() => this.almacen.porId(this.id()));
   protected readonly regla = computed(() => {
     const n = this.n();
-    return n ? this.almacen.reglaPara(n) : undefined;
+    return n ? this.almacen.reglaPara(n.llanta) : undefined;
+  });
+  /** Otras referencias de la misma medida en el mismo pasillo */
+  protected readonly vecinos = computed(() => {
+    const n = this.n();
+    if (!n) return 0;
+    return this.almacen
+      .neumaticos()
+      .filter((x) => x.id !== n.id && x.anchoPerfil === n.anchoPerfil && x.llanta === n.llanta && x.hueco[0] === n.hueco[0]).length;
   });
   protected readonly viejo = computed(() => {
     const n = this.n();
@@ -37,6 +48,7 @@ export class Resultado {
 
   protected readonly cantidad = signal(4);
   protected readonly describirHueco = describirHueco;
+  protected readonly urlEprel = urlEprel;
 
   menos(): void {
     this.cantidad.update((c) => Math.max(1, c - 1));

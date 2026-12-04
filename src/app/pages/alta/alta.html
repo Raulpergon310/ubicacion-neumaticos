@@ -1,0 +1,108 @@
+<header>
+  <a routerLink="/escanear" class="volver"><app-icono nombre="atras" [tam]="20" />Escanear otro</a>
+  <h1>Neumático nuevo</h1>
+  <p>No está en el almacén. Completa los datos y te digo dónde va.</p>
+</header>
+
+<main>
+  <form id="alta" (ngSubmit)="guardar()" novalidate>
+    <section class="tarjeta grupo">
+      <div class="dos">
+        <label>EAN
+          <input name="ean" inputmode="numeric" autocomplete="off" [ngModel]="f.ean()" (ngModelChange)="f.ean.set($event)" />
+        </label>
+        <label>Nº EPREL
+          <input name="eprel" inputmode="numeric" autocomplete="off" [ngModel]="f.eprel()" (ngModelChange)="f.eprel.set($event)" />
+        </label>
+      </div>
+      @if (linkEprel(); as url) {
+        <a class="eprel" [href]="url" target="_blank" rel="noopener">Ver la etiqueta en EPREL para copiar los datos ↗</a>
+      }
+    </section>
+
+    <section class="tarjeta grupo">
+      <label>Medida
+        <input name="medida" autocomplete="off" autocapitalize="characters" placeholder="205/55 R16 91V"
+          [ngModel]="f.medida()" (ngModelChange)="f.medida.set($event)"
+          [attr.aria-invalid]="intentado() && !medidaOk()" />
+      </label>
+      @if (medidaOk(); as m) {
+        <p class="ok">✓ {{ m.anchoPerfil }} · llanta R{{ m.llanta }} · carga {{ m.indiceCarga }} · velocidad {{ m.codigoVelocidad }}{{ m.xl ? ' · XL' : '' }}</p>
+      }
+      <div class="dos">
+        <label>Marca
+          <input name="marca" autocomplete="off" autocapitalize="words" [ngModel]="f.marca()" (ngModelChange)="f.marca.set($event)"
+            [attr.aria-invalid]="intentado() && !f.marca().trim()" />
+        </label>
+        <label>Modelo
+          <input name="modelo" autocomplete="off" [ngModel]="f.modelo()" (ngModelChange)="f.modelo.set($event)" />
+        </label>
+      </div>
+      <div class="chips" role="group" aria-label="Temporada">
+        @for (t of temporadas; track t.id) {
+          <button type="button" [attr.aria-pressed]="f.temporada() === t.id" (click)="f.temporada.set(t.id)">{{ t.nombre }}</button>
+        }
+      </div>
+    </section>
+
+    <details class="tarjeta grupo">
+      <summary>Etiqueta UE y DOT (opcional)</summary>
+      <div class="tres">
+        <label>Consumo
+          <select name="consumo" [ngModel]="f.consumo()" (ngModelChange)="f.consumo.set($event)">
+            <option value="">—</option>
+            @for (c of clases; track c) { <option [value]="c">{{ c }}</option> }
+          </select>
+        </label>
+        <label>Mojado
+          <select name="mojado" [ngModel]="f.mojado()" (ngModelChange)="f.mojado.set($event)">
+            <option value="">—</option>
+            @for (c of clases; track c) { <option [value]="c">{{ c }}</option> }
+          </select>
+        </label>
+        <label>Ruido dB
+          <input name="ruido" type="number" inputmode="numeric" [ngModel]="f.ruido()" (ngModelChange)="f.ruido.set($event)" />
+        </label>
+      </div>
+      <label>Año DOT
+        <input name="dot" type="number" inputmode="numeric" placeholder="2025" [ngModel]="f.dot()" (ngModelChange)="f.dot.set($event)" />
+      </label>
+    </details>
+
+    <section class="ubicacion" [class.vacia]="!hueco()" aria-live="polite">
+      <app-icono nombre="pin" [tam]="36" [grosor]="1.8" />
+      <div>
+        @if (hueco(); as h) {
+          <span class="sub">Va en</span>
+          <span class="codigo">{{ h }}</span>
+          <span class="sub">{{ describirHueco(h) }}</span>
+        } @else if (medidaOk()) {
+          <span class="codigo peq">Sin hueco libre</span>
+          <span class="sub">Pasillo {{ regla()?.pasillo }} lleno</span>
+        } @else {
+          <span class="codigo peq">Escribe la medida</span>
+          <span class="sub">y te asigno hueco según la llanta</span>
+        }
+      </div>
+    </section>
+
+    <div class="tarjeta unidades">
+      <span>Unidades que entran</span>
+      <div class="contador">
+        <button type="button" aria-label="Quitar una" (click)="menos()" [disabled]="f.cantidad() <= 1">−</button>
+        <span aria-live="polite">{{ f.cantidad() }}</span>
+        <button type="button" aria-label="Añadir una" (click)="mas()">+</button>
+      </div>
+    </div>
+
+    @if (intentado() && errores().length) {
+      <ul class="errores" role="alert">
+        @for (e of errores(); track e) { <li>{{ e }}</li> }
+      </ul>
+    }
+  </form>
+</main>
+
+<footer>
+  <button type="submit" form="alta" class="btn btn-primario">{{ hueco() ? 'Dar de alta en ' + hueco() : 'Dar de alta' }}</button>
+</footer>

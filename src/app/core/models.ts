@@ -16,13 +16,15 @@ export interface Neumatico {
   codigoVelocidad: string;
   xl?: boolean;
   temporada: Temporada;
-  /** Etiqueta europea */
-  consumo: string;
-  mojado: string;
-  ruidoDb: number;
-  ruidoClase: string;
+  /** Etiqueta europea (opcional en altas manuales) */
+  consumo?: string;
+  mojado?: string;
+  ruidoDb?: number;
+  ruidoClase?: string;
   /** Año de fabricación (DOT) */
-  dotAnio: number;
+  dotAnio?: number;
+  /** true si los datos se han comprobado con EPREL */
+  verificadoEprel?: boolean;
   stock: number;
   hueco: string;
 }

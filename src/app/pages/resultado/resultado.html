@@ -5,13 +5,20 @@
 
 @if (n(); as n) {
   <main>
+    @if (nuevo()) {
+      <p class="nuevo" role="status">Dado de alta. Colócalo en <strong>{{ n.hueco }}</strong>.</p>
+    }
     <section class="tarjeta ficha">
       <div class="linea">
         <span class="marca">{{ n.marca }}</span>
-        <span class="eprel"><app-icono nombre="check" [tam]="14" [grosor]="2.5" />Datos de EPREL</span>
+        @if (n.verificadoEprel) {
+          <span class="eprel"><app-icono nombre="check" [tam]="14" [grosor]="2.5" />Datos de EPREL</span>
+        } @else if (n.eprel) {
+          <a class="eprel sin" [href]="urlEprel(n.eprel)" target="_blank" rel="noopener">Ver en EPREL ↗</a>
+        }
       </div>
       <p class="medida">{{ n.anchoPerfil }} R{{ n.llanta }} <span>{{ n.indiceCarga }} {{ n.codigoVelocidad }}</span>@if (n.xl) { <small>XL</small> }</p>
-      <p class="meta">{{ n.modelo }} · Ref. {{ n.refFabricante }} · EPREL nº {{ n.eprel }} · {{ temporada() }}</p>
+      <p class="meta">@if (n.modelo) {{{ n.modelo }} · }@if (n.refFabricante) {Ref. {{ n.refFabricante }} · }@if (n.eprel) {EPREL nº {{ n.eprel }} · }@if (n.ean) {EAN {{ n.ean }} · }{{ temporada() }}</p>
       @if (viejo()) {
         <p class="aviso">DOT {{ n.dotAnio }} · más de 5 años, sacar primero</p>
       }
@@ -30,14 +37,14 @@
       </div>
     </section>
     @if (regla(); as r) {
-      <p class="regla">Regla aplicada: llanta R{{ n.llanta }} → pasillo {{ r.pasillo }}, junto a los otros {{ n.anchoPerfil }} R{{ n.llanta }}.</p>
+      <p class="regla">Regla aplicada: llanta R{{ n.llanta }} → pasillo {{ r.pasillo }}@if (vecinos()) {, junto a los otros {{ n.anchoPerfil }} R{{ n.llanta }}}.</p>
     }
 
     <section class="datos">
       <div class="tarjeta"><span>Índice de carga</span><strong>{{ n.indiceCarga }}@if (kg()) { · {{ kg() }} kg }</strong></div>
       <div class="tarjeta"><span>Velocidad</span><strong>{{ n.codigoVelocidad }}@if (kmh()) { · {{ kmh() }} km/h }</strong></div>
-      <div class="tarjeta"><span>Consumo / Mojado</span><strong>{{ n.consumo }} / {{ n.mojado }}</strong></div>
-      <div class="tarjeta"><span>Ruido</span><strong>{{ n.ruidoDb }} dB · {{ n.ruidoClase }}</strong></div>
+      <div class="tarjeta"><span>Consumo / Mojado</span><strong>{{ n.consumo || '—' }} / {{ n.mojado || '—' }}</strong></div>
+      <div class="tarjeta"><span>Ruido</span><strong>@if (n.ruidoDb) {{{ n.ruidoDb }} dB}@else {—}@if (n.ruidoClase) { · {{ n.ruidoClase }}}</strong></div>
     </section>
 
     <div class="tarjeta unidades">

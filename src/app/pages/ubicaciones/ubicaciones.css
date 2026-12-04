@@ -36,3 +36,17 @@ main { gap: 12px; }
 .regla strong { color: var(--azul); }
 
 .btn-secundario { flex: none; }
+
+.datos { display: flex; flex-direction: column; gap: 6px; }
+.datos p { margin: 0; font-size: 14px; color: var(--texto-2); }
+.acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.acciones button, .confirmar button {
+  height: 44px; border-radius: 10px; font-size: 15px; font-weight: 700;
+  border: 1px solid var(--borde-input); background: var(--blanco); color: var(--azul);
+}
+.confirmar {
+  display: flex; flex-direction: column; gap: 8px; padding: 12px;
+  border-radius: 12px; background: #fde8ea; color: var(--rojo-oscuro); font-size: 14px; font-weight: 600;
+}
+.confirmar > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.confirmar .si { background: var(--rojo); border-color: var(--rojo); color: var(--blanco); }

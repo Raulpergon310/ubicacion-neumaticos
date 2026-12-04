@@ -14,6 +14,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/resultado/resultado').then((m) => m.Resultado),
   },
   {
+    path: 'alta',
+    title: 'Neumático nuevo · Almacén',
+    data: { sinNav: true },
+    loadComponent: () => import('./pages/alta/alta').then((m) => m.Alta),
+  },
+  {
     path: 'buscar',
     title: 'Buscar · Almacén',
     loadComponent: () => import('./pages/buscar/buscar').then((m) => m.Buscar),
