@@ -1,0 +1,101 @@
+@import "@fontsource/barlow/400.css";
+@import "@fontsource/barlow/500.css";
+@import "@fontsource/barlow/600.css";
+@import "@fontsource/barlow/700.css";
+@import "@fontsource/barlow/800.css";
+
+:root {
+  --azul: #1d2a6b;
+  --azul-oscuro: #0f1638;
+  --azul-medio: #8d97c4;
+  --rojo: #d81e2c;
+  --rojo-oscuro: #b3141f;
+  --verde: #1f7a4d;
+  --naranja: #9a3412;
+  --fondo: #f4f5f8;
+  --texto: #141a33;
+  --texto-2: #4a5270;
+  --borde: #d5d9e6;
+  --borde-suave: #e1e4ee;
+  --borde-input: #c3c8da;
+  --gris-boton: #eef0f6;
+  --blanco: #ffffff;
+  --radio: 12px;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: Barlow, system-ui, sans-serif;
+  color: var(--texto);
+  background: #dfe2ec;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a { color: var(--azul); text-decoration: none; }
+
+button, input { font: inherit; }
+
+button { cursor: pointer; }
+
+:focus-visible { outline: 3px solid var(--rojo); outline-offset: 2px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* Bloques reutilizables */
+.tarjeta {
+  background: var(--blanco);
+  border: 1px solid var(--borde-suave);
+  border-radius: var(--radio);
+}
+
+.titulo-seccion {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-2);
+}
+
+.segmentado {
+  display: grid;
+  gap: 4px;
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 4px;
+}
+.segmentado button {
+  height: 44px;
+  border: 0;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 700;
+  background: transparent;
+  color: var(--texto-2);
+}
+.segmentado button[aria-pressed='true'] { background: var(--azul); color: var(--blanco); }
+
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  height: 52px; border-radius: var(--radio);
+  font-size: 17px; font-weight: 700;
+  border: 2px solid transparent;
+}
+.btn-primario { background: var(--rojo); color: var(--blanco); }
+.btn-primario:hover { background: var(--rojo-oscuro); }
+.btn-secundario { background: var(--blanco); color: var(--azul); border-color: var(--azul); }
+.btn-secundario:hover { background: var(--gris-boton); }
+
+.hueco-chip {
+  font-size: 18px; font-weight: 800; color: var(--blanco);
+  background: var(--azul); border-radius: 8px; padding: 6px 10px;
+  white-space: nowrap;
+}

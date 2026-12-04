@@ -1,0 +1,35 @@
+<app-cabecera titulo="Buscar" />
+
+<main>
+  <div class="campo">
+    <label for="medida" class="sr-only">Medida, marca o EAN</label>
+    <app-icono nombre="buscar" [tam]="20" />
+    <input id="medida" type="search" autocomplete="off" placeholder="Medida, marca o EAN"
+      [ngModel]="texto()" (ngModelChange)="texto.set($event)" />
+  </div>
+
+  <div class="filtros" role="group" aria-label="Temporada">
+    @for (f of filtros; track f.id) {
+      <button type="button" [attr.aria-pressed]="filtro() === f.id" (click)="filtro.set(f.id)">{{ f.nombre }}</button>
+    }
+  </div>
+
+  <p class="resumen" aria-live="polite">{{ resumen() }}</p>
+
+  <div class="lista">
+    @for (r of resultados(); track r.id) {
+      <a class="tarjeta item" [routerLink]="['/neumatico', r.id]">
+        <div class="info">
+          <span class="medida">{{ r.medidaTexto }}</span>
+          <span class="marca">{{ r.marca }} {{ r.modelo }} · {{ r.stock }} uds</span>
+          @if (r.viejo) {
+            <span class="aviso">DOT {{ r.dotAnio }} · más de 5 años, sacar primero</span>
+          }
+        </div>
+        <span class="hueco-chip">{{ r.hueco }}</span>
+      </a>
+    } @empty {
+      <p class="vacio">No hay neumáticos que coincidan.</p>
+    }
+  </div>
+</main>

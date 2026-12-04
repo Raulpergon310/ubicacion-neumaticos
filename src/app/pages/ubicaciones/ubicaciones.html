@@ -1,0 +1,46 @@
+<app-cabecera titulo="Ubicaciones" />
+
+<main>
+  <div class="segmentado pasillos" role="group" aria-label="Pasillo">
+    @for (p of almacen.pasillos; track p) {
+      <button type="button" [attr.aria-pressed]="pasillo() === p" (click)="elegirPasillo(p)">Pasillo {{ p }}</button>
+    }
+  </div>
+
+  <section class="tarjeta mapa" aria-label="Huecos del pasillo">
+    <div class="rejilla">
+      @for (h of huecos(); track h.codigo) {
+        <button type="button" [class]="h.nivel" [class.elegido]="seleccion() === h.codigo"
+          [attr.aria-label]="'Hueco ' + h.codigo" [attr.aria-pressed]="seleccion() === h.codigo"
+          (click)="seleccion.set(h.codigo)">{{ h.corto }}</button>
+      }
+    </div>
+    <div class="leyenda">
+      <span><i class="lleno"></i>Lleno</span>
+      <span><i class="parcial"></i>Con hueco</span>
+      <span><i class="vacio"></i>Vacío</span>
+    </div>
+  </section>
+
+  <section class="seleccion" aria-live="polite">
+    <span class="cod">Hueco {{ seleccion() }}</span>
+    <span class="contenido">{{ detalle().contenido }}</span>
+    <span class="detalle">{{ detalle().detalle }}</span>
+    @if (detalle().id; as id) {
+      <a [routerLink]="['/neumatico', id]" class="ver">Ver ficha →</a>
+    }
+  </section>
+
+  <section class="reglas">
+    <h2 class="titulo-seccion">Reglas de colocación</h2>
+    <div class="tarjeta">
+      @for (r of almacen.reglas; track r.pasillo) {
+        <div class="regla"><span>{{ r.etiqueta }}</span><strong>Pasillo {{ r.pasillo }}</strong></div>
+      }
+    </div>
+  </section>
+
+  <button type="button" class="btn btn-secundario" (click)="imprimir()">
+    <app-icono nombre="qr" [tam]="22" />Imprimir etiquetas QR del pasillo
+  </button>
+</main>

@@ -1,0 +1,65 @@
+<header>
+  <a routerLink="/escanear" class="volver"><app-icono nombre="atras" [tam]="20" />Escanear otro</a>
+  <h1>Neumático identificado</h1>
+</header>
+
+@if (n(); as n) {
+  <main>
+    <section class="tarjeta ficha">
+      <div class="linea">
+        <span class="marca">{{ n.marca }}</span>
+        <span class="eprel"><app-icono nombre="check" [tam]="14" [grosor]="2.5" />Datos de EPREL</span>
+      </div>
+      <p class="medida">{{ n.anchoPerfil }} R{{ n.llanta }} <span>{{ n.indiceCarga }} {{ n.codigoVelocidad }}</span>@if (n.xl) { <small>XL</small> }</p>
+      <p class="meta">{{ n.modelo }} · Ref. {{ n.refFabricante }} · EPREL nº {{ n.eprel }} · {{ temporada() }}</p>
+      @if (viejo()) {
+        <p class="aviso">DOT {{ n.dotAnio }} · más de 5 años, sacar primero</p>
+      }
+    </section>
+
+    <section class="ubicacion" aria-label="Ubicación">
+      <app-icono nombre="pin" [tam]="44" [grosor]="1.8" />
+      <div class="donde">
+        <span class="sub">Va en</span>
+        <span class="codigo">{{ n.hueco }}</span>
+        <span class="sub">{{ describirHueco(n.hueco) }}</span>
+      </div>
+      <div class="stock">
+        <span>{{ n.stock }}</span>
+        <small>en stock</small>
+      </div>
+    </section>
+    @if (regla(); as r) {
+      <p class="regla">Regla aplicada: llanta R{{ n.llanta }} → pasillo {{ r.pasillo }}, junto a los otros {{ n.anchoPerfil }} R{{ n.llanta }}.</p>
+    }
+
+    <section class="datos">
+      <div class="tarjeta"><span>Índice de carga</span><strong>{{ n.indiceCarga }}@if (kg()) { · {{ kg() }} kg }</strong></div>
+      <div class="tarjeta"><span>Velocidad</span><strong>{{ n.codigoVelocidad }}@if (kmh()) { · {{ kmh() }} km/h }</strong></div>
+      <div class="tarjeta"><span>Consumo / Mojado</span><strong>{{ n.consumo }} / {{ n.mojado }}</strong></div>
+      <div class="tarjeta"><span>Ruido</span><strong>{{ n.ruidoDb }} dB · {{ n.ruidoClase }}</strong></div>
+    </section>
+
+    <div class="tarjeta unidades">
+      <span>Unidades</span>
+      <div class="contador">
+        <button type="button" aria-label="Quitar una" (click)="menos()" [disabled]="cantidad() <= 1">−</button>
+        <span aria-live="polite">{{ cantidad() }}</span>
+        <button type="button" aria-label="Añadir una" (click)="mas()">+</button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <button type="button" class="btn btn-secundario" (click)="darSalida()" [disabled]="n.stock === 0">Dar salida</button>
+    <button type="button" class="btn btn-primario" (click)="guardar()">Guardar en {{ n.hueco }}</button>
+  </footer>
+} @else {
+  <main>
+    <section class="tarjeta no-encontrado">
+      <h2>No encontrado</h2>
+      <p>Este código no está en el almacén.</p>
+      <a routerLink="/escanear" class="btn btn-primario">Volver a escanear</a>
+    </section>
+  </main>
+}

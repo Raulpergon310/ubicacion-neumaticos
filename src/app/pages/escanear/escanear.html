@@ -1,0 +1,45 @@
+<app-cabecera titulo="Escanear" />
+
+<main>
+  <div class="segmentado modos" role="group" aria-label="Qué escanear">
+    @for (m of modos; track m.id) {
+      <button type="button" [attr.aria-pressed]="modo() === m.id" (click)="modo.set(m.id)">{{ m.nombre }}</button>
+    }
+  </div>
+
+  <div class="visor">
+    <div class="rueda" aria-hidden="true"></div>
+    <div class="esquinas" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="laser" aria-hidden="true"></div>
+    <p>{{ ayuda() }}</p>
+  </div>
+
+  <button type="button" class="btn btn-primario" (click)="simular()">
+    <app-icono nombre="escanear" [tam]="22" />Simular lectura
+  </button>
+
+  <form class="manual" (ngSubmit)="buscarCodigo()">
+    <label for="codigo">¿Etiqueta rota? Escribe el código</label>
+    <div class="fila">
+      <input id="codigo" name="codigo" inputmode="numeric" autocomplete="off" placeholder="EAN o nº EPREL"
+        [ngModel]="codigo()" (ngModelChange)="codigo.set($event); error.set('')"
+        [attr.aria-invalid]="!!error()" aria-describedby="codigo-error" />
+      <button type="submit">Buscar</button>
+    </div>
+    <p id="codigo-error" class="error" aria-live="polite">{{ error() }}</p>
+    <p class="pista">Prueba con <code>500000</code> o <code>3528704567891</code></p>
+  </form>
+
+  <section class="movs">
+    <h2 class="titulo-seccion">Últimos movimientos</h2>
+    @for (m of movimientos(); track $index) {
+      <div class="mov tarjeta">
+        <span class="delta" [class.salida]="m.cantidad < 0">{{ m.cantidad > 0 ? '+' : '−' }}{{ m.cantidad < 0 ? -m.cantidad : m.cantidad }}</span>
+        <span class="nombre">{{ m.neumatico!.anchoPerfil }} R{{ m.neumatico!.llanta }} {{ m.neumatico!.indiceCarga }}{{ m.neumatico!.codigoVelocidad }} · {{ m.neumatico!.marca }}</span>
+        <span class="hueco">{{ m.hueco }}</span>
+      </div>
+    } @empty {
+      <p class="vacio">Sin movimientos todavía.</p>
+    }
+  </section>
+</main>
