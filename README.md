@@ -39,8 +39,9 @@ marca, modelo, medida, carga, velocidad y etiqueta.
 
 **EPREL no manda cabeceras CORS**, así que el navegador bloquea la llamada directa ("No se pudo consultar EPREL").
 Los proxies públicos tampoco sirven ya (`corsproxy.io` pide clave de pago desde 2025, `allorigins` no responde).
-La solución es la **API propia** de la carpeta [`api/`](api/README.md) (Cloudflare Worker gratuito), que se
-consulta primero si está configurada. Las respuestas se guardan en el móvil.
+La solución es la **API propia** de la carpeta [`api/`](api/README.md) (Cloudflare Worker gratuito), publicada en
+`https://almacen-neumaticos-api.almacen-neumaticos-api.workers.dev` y configurada por defecto en
+`src/app/core/config.ts`. Las respuestas se guardan en el móvil.
 
 ### Vista de PC y datos compartidos
 
@@ -93,6 +94,5 @@ Para activarlo: **Settings → Pages → Source: GitHub Actions**.
 
 ## Siguientes pasos
 
-- Desplegar la API (`api/`) en Cloudflare y poner su URL en `src/app/core/config.ts`.
 - Guardar cada movimiento por separado en la base de datos (ahora se guarda el almacén entero con versión).
 - PWA instalable para las PDAs / móviles del almacén.

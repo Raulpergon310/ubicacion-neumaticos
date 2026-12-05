@@ -115,9 +115,11 @@ async function guardarEstado(req: Request, env: Env): Promise<Response> {
 // ---------- utilidades ----------
 
 function autorizado(req: Request, env: Env): boolean {
-  if (!env.CLAVE) return false;
-  const h = req.headers.get('Authorization') ?? '';
-  return h === `Bearer ${env.CLAVE}`;
+  // trim: al guardar el secreto desde la terminal se cuela a veces un salto de línea
+  const clave = env.CLAVE?.trim();
+  if (!clave) return false;
+  const h = (req.headers.get('Authorization') ?? '').trim();
+  return h === `Bearer ${clave}`;
 }
 
 function cabecerasCors(req: Request, env: Env): Record<string, string> {

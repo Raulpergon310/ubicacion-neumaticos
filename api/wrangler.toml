@@ -3,11 +3,10 @@ main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
 [vars]
-# Orígenes que pueden llamar a la API (la web publicada). "*" vale para la prueba.
-ORIGENES = "*"
+# Orígenes que pueden llamar a la API: la web publicada y el servidor de desarrollo
+ORIGENES = "https://raulpergon310.github.io,http://localhost:4200"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "almacen-neumaticos"
-# Pega aquí el id que devuelve `npx wrangler d1 create almacen-neumaticos`
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "9d49bfac-9fc9-4930-9288-065c14c9ca7a"

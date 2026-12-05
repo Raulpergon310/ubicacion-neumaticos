@@ -1,9 +1,9 @@
 /**
  * Dirección de la API propia (Cloudflare Worker, carpeta api/).
- * Después de desplegarla, pon aquí su URL, p. ej. 'https://almacen-neumaticos-api.<tu-cuenta>.workers.dev'.
  * Cada dispositivo puede cambiarla en Ubicaciones → Servidor (se guarda en el propio dispositivo).
+ * La consulta de EPREL no necesita clave; compartir el almacén sí (se mete en Ubicaciones → Servidor).
  */
-export const API_URL_POR_DEFECTO = '';
+export const API_URL_POR_DEFECTO = 'https://almacen-neumaticos-api.almacen-neumaticos-api.workers.dev';
 
 const CLAVE_URL = 'servidor/url';
 const CLAVE_CLAVE = 'servidor/clave';
