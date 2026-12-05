@@ -29,15 +29,28 @@
       <div class="donde">
         <span class="sub">Va en</span>
         <span class="codigo">{{ n.hueco }}</span>
-        <span class="sub">{{ describirHueco(n.hueco) }}</span>
+        <span class="sub">{{ zona() }}</span>
       </div>
       <div class="stock">
         <span>{{ n.stock }}</span>
         <small>en stock</small>
       </div>
     </section>
-    @if (regla(); as r) {
-      <p class="regla">Regla aplicada: llanta R{{ n.llanta }} → pasillo {{ r.pasillo }}@if (vecinos()) {, junto a los otros {{ n.anchoPerfil }} R{{ n.llanta }}}.</p>
+    @if (moviendo()) {
+      <section class="tarjeta mover">
+        <app-selector-ubicacion [(codigo)]="destino" [(zona)]="zonaDestino" />
+        <div class="dos">
+          <button type="button" class="btn btn-secundario" (click)="moviendo.set(false)">Cancelar</button>
+          <button type="button" class="btn btn-primario" [disabled]="!destino().trim()" (click)="confirmarMover()">Mover aquí</button>
+        </div>
+      </section>
+    } @else {
+      <p class="regla">
+        @if (vecinos().length) {
+          En {{ n.hueco }} también: {{ vecinos().length }} referencia{{ vecinos().length === 1 ? '' : 's' }} más.
+        }
+        <button type="button" class="enlace" (click)="empezarMover()">Cambiar de ubicación</button>
+      </p>
     }
 
     <section class="datos">

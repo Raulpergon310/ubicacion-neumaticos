@@ -32,15 +32,15 @@ export class Buscar {
       .buscar(this.texto())
       .filter((n) => this.filtro() === 'todas' || n.temporada === this.filtro())
       .map((n) => ({ ...n, medidaTexto: medida(n), viejo: this.almacen.esViejo(n) }))
-      // Ordenado por hueco para recorrer el pasillo en orden
-      .sort((a, b) => a.hueco.localeCompare(b.hueco)),
+      // Ordenado por ubicación para recorrer el almacén en orden
+      .sort((a, b) => a.hueco.localeCompare(b.hueco, 'es', { numeric: true })),
   );
 
   protected readonly resumen = computed(() => {
     const lista = this.resultados();
     const uds = lista.reduce((s, n) => s + n.stock, 0);
-    const pasillos = [...new Set(lista.map((n) => n.hueco[0]))].sort();
-    const donde = pasillos.length === 1 ? ` en el pasillo ${pasillos[0]}` : pasillos.length ? ` en los pasillos ${pasillos.join(', ')}` : '';
+    const sitios = [...new Set(lista.filter((n) => n.stock > 0).map((n) => n.hueco))];
+    const donde = sitios.length === 1 ? ` en ${sitios[0]}` : sitios.length > 1 && sitios.length <= 3 ? ` en ${sitios.join(', ')}` : sitios.length ? ` en ${sitios.length} ubicaciones` : '';
     return `${lista.length} referencia${lista.length === 1 ? '' : 's'} · ${uds} unidades${donde}`;
   });
 }

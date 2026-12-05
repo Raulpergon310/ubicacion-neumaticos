@@ -28,6 +28,7 @@ export interface Neumatico {
   /** true si los datos se han comprobado con EPREL */
   verificadoEprel?: boolean;
   stock: number;
+  /** Código de la ubicación (A-753…) */
   hueco: string;
 }
 
@@ -38,11 +39,8 @@ export interface Movimiento {
   fecha: Date;
 }
 
-export interface ReglaColocacion {
-  etiqueta: string;
-  min: number;
-  max: number;
-  pasillo: string;
+/** Sitio físico donde se dejan neumáticos: la etiqueta del larguero (A-753, T-01…). */
+export interface Ubicacion {
+  codigo: string;
+  zona: string;
 }
-
-export type Pasillo = 'A' | 'B' | 'C';

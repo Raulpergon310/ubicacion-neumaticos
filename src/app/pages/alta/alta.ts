@@ -1,17 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { AlmacenService, describirHueco } from '../../core/almacen.service';
+import { AlmacenService, SIN_ZONA, normalizarCodigo } from '../../core/almacen.service';
 import { parsearMedida, urlEprel } from '../../core/codigos';
 import { DatosEprel, EprelService } from '../../core/eprel.service';
 import { medida } from '../../core/almacen.service';
 import { Temporada } from '../../core/models';
 import { Icono } from '../../shared/icono';
+import { SelectorUbicacion } from '../../shared/selector-ubicacion';
 
 @Component({
   selector: 'app-alta',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, Icono],
+  imports: [FormsModule, RouterLink, Icono, SelectorUbicacion],
   templateUrl: './alta.html',
   styleUrls: ['../../shared/pagina.css', './alta.css'],
 })
@@ -52,26 +53,38 @@ export class Alta {
   private iniciado = false;
 
   protected readonly medidaOk = computed(() => parsearMedida(this.f.medida()));
-  protected readonly hueco = computed(() => {
+  protected readonly sugerencia = computed(() => {
     const m = this.medidaOk();
-    return m ? this.almacen.huecoSugerido(m.anchoPerfil, m.llanta) : null;
+    return m ? this.almacen.ubicacionSugerida(m.anchoPerfil, m.llanta, this.f.marca()) : null;
   });
-  protected readonly regla = computed(() => {
-    const m = this.medidaOk();
-    return m ? this.almacen.reglaPara(m.llanta) : undefined;
-  });
+  /** Ubicación elegida (se rellena con la sugerida mientras no la toque el usuario) */
+  protected readonly ubicacion = signal('');
+  protected readonly zonaNueva = signal(this.almacen.zonas()[0] ?? SIN_ZONA);
+  protected readonly hueco = computed(() => normalizarCodigo(this.ubicacion()));
+  protected readonly zonaHueco = computed(() => (this.hueco() ? this.almacen.ubicacion(this.hueco())?.zona ?? this.zonaNueva() : ''));
+  private ultimaSugerida = '';
   protected readonly linkEprel = computed(() => (this.f.eprel().trim() ? urlEprel(this.f.eprel().trim()) : null));
-  protected readonly describirHueco = describirHueco;
 
   protected readonly errores = computed(() => {
     const e: string[] = [];
     if (!this.f.ean().trim() && !this.f.eprel().trim()) e.push('Pon el EAN o el nº EPREL');
     if (!this.f.marca().trim()) e.push('Falta la marca');
     if (!this.medidaOk()) e.push('Medida no válida (ej. 205/55 R16 91V)');
-    if (this.medidaOk() && !this.hueco()) e.push(`No quedan huecos libres en el pasillo ${this.regla()?.pasillo}`);
+    if (!this.hueco()) e.push('Elige la ubicación (ej. A-753)');
     if (this.f.cantidad() < 1) e.push('Cantidad mínima 1');
     return e;
   });
+
+  constructor() {
+    // Si cambia la sugerencia y el usuario no ha escrito otra cosa, la ponemos
+    effect(() => {
+      const s = this.sugerencia()?.codigo ?? '';
+      untracked(() => {
+        if (s && (!this.ubicacion() || this.hueco() === this.ultimaSugerida)) this.ubicacion.set(s);
+        this.ultimaSugerida = s;
+      });
+    });
+  }
 
   ngOnInit(): void {
     if (this.iniciado) return;
@@ -138,6 +151,7 @@ export class Alta {
         verificadoEprel: this.verificado,
       },
       hueco,
+      this.zonaNueva(),
     );
     this.router.navigate(['/neumatico', n.id], { replaceUrl: true, queryParams: { nuevo: 1 } });
   }

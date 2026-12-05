@@ -83,3 +83,9 @@ footer .btn:disabled { opacity: 0.5; cursor: default; }
   margin: 0; padding: 10px 14px; border-radius: 10px;
   background: #e3f3ea; color: #1f6b45; font-size: 15px; font-weight: 600;
 }
+
+.mover { padding: 14px; display: flex; flex-direction: column; gap: 10px; border-radius: 14px; }
+.mover .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mover .btn-primario { border: 0; }
+.mover .btn:disabled { opacity: 0.5; }
+.enlace { border: 0; background: none; padding: 0; color: var(--rojo); font-weight: 700; font-size: 14px; text-decoration: underline; }

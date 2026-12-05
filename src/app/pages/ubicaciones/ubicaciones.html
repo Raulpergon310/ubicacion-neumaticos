@@ -1,62 +1,131 @@
 <app-cabecera titulo="Ubicaciones" />
 
 <main>
-  <div class="segmentado pasillos" role="group" aria-label="Pasillo">
-    @for (p of almacen.pasillos; track p) {
-      <button type="button" [attr.aria-pressed]="pasillo() === p" (click)="elegirPasillo(p)">Pasillo {{ p }}</button>
+  <div class="zonas" role="group" aria-label="Zona">
+    @for (z of almacen.zonasVisibles(); track z) {
+      <button type="button" [attr.aria-pressed]="zona() === z && !texto()" (click)="elegirZona(z)">{{ z }}</button>
+    }
+    <button type="button" class="mas" (click)="nuevaZona()" aria-label="Añadir zona">+ Zona</button>
+  </div>
+
+  <input class="buscar" type="search" placeholder="Buscar ubicación (A-753…)" [ngModel]="texto()" (ngModelChange)="texto.set($event)" aria-label="Buscar ubicación" />
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }} <button type="button" (click)="error.set('')" aria-label="Cerrar aviso">✕</button></p>
+  }
+
+  @if (edicion(); as e) {
+    <section class="tarjeta editor">
+      @switch (e.tipo) {
+        @case ('nueva-ubicacion') {
+          <h2>Nueva ubicación</h2>
+          <label>Código de la etiqueta
+            <input autocapitalize="characters" autocomplete="off" placeholder="A-753" [ngModel]="e.codigo" (ngModelChange)="cambiar('codigo', $event)" (keyup.enter)="guardarEdicion()" />
+          </label>
+          <label>Zona
+            <select [ngModel]="e.zona" (ngModelChange)="cambiar('zona', $event)">
+              @for (z of todasZonas(); track z) { <option [value]="z">{{ z }}</option> }
+            </select>
+          </label>
+        }
+        @case ('editar-ubicacion') {
+          <h2>Editar {{ e.original }}</h2>
+          <label>Código
+            <input autocapitalize="characters" autocomplete="off" [ngModel]="e.codigo" (ngModelChange)="cambiar('codigo', $event)" />
+          </label>
+          <label>Zona
+            <select [ngModel]="e.zona" (ngModelChange)="cambiar('zona', $event)">
+              @for (z of todasZonas(); track z) { <option [value]="z">{{ z }}</option> }
+            </select>
+          </label>
+        }
+        @case ('nueva-zona') {
+          <h2>Nueva zona</h2>
+          <label>Nombre
+            <input placeholder="Almacén de arriba" [ngModel]="e.nombre" (ngModelChange)="cambiar('nombre', $event)" (keyup.enter)="guardarEdicion()" />
+          </label>
+        }
+        @case ('renombrar-zona') {
+          <h2>Renombrar zona</h2>
+          <label>Nombre
+            <input [ngModel]="e.nombre" (ngModelChange)="cambiar('nombre', $event)" (keyup.enter)="guardarEdicion()" />
+          </label>
+        }
+      }
+      <div class="dos">
+        <button type="button" class="btn btn-secundario" (click)="edicion.set(null); error.set('')">{{ e.tipo === 'nueva-ubicacion' ? 'Terminar' : 'Cancelar' }}</button>
+        <button type="button" class="btn btn-primario" (click)="guardarEdicion()">Guardar</button>
+      </div>
+    </section>
+  }
+
+  <div class="cabeza-zona">
+    <p>
+      @if (texto()) { Resultados para «{{ texto() }}» } @else { <strong>{{ zona() }}</strong> }
+      · {{ resumenZona().ubicaciones }} ubicaciones · {{ resumenZona().unidades }} uds
+    </p>
+    @if (!texto() && !edicion()) {
+      <button type="button" class="nueva" (click)="nuevaUbicacion()">+ Ubicación</button>
     }
   </div>
 
-  <section class="tarjeta mapa" aria-label="Huecos del pasillo">
-    <div class="rejilla">
-      @for (h of huecos(); track h.codigo) {
-        <button type="button" [class]="h.nivel" [class.elegido]="seleccion() === h.codigo"
-          [attr.aria-label]="'Hueco ' + h.codigo" [attr.aria-pressed]="seleccion() === h.codigo"
-          (click)="seleccion.set(h.codigo)">{{ h.corto }}</button>
-      }
-    </div>
-    <div class="leyenda">
-      <span><i class="lleno"></i>Lleno</span>
-      <span><i class="parcial"></i>Con hueco</span>
-      <span><i class="vacio"></i>Vacío</span>
-    </div>
-  </section>
-
-  <section class="seleccion" aria-live="polite">
-    <span class="cod">Hueco {{ seleccion() }}</span>
-    <span class="contenido">{{ detalle().contenido }}</span>
-    <span class="detalle">{{ detalle().detalle }}</span>
-    @if (detalle().id; as id) {
-      <a [routerLink]="['/neumatico', id]" class="ver">Ver ficha →</a>
+  <ul class="lista">
+    @for (u of lista(); track u.codigo) {
+      <li class="tarjeta" [class.vacia]="!u.unidades">
+        <button type="button" class="fila" (click)="alternar(u.codigo)" [attr.aria-expanded]="abierta() === u.codigo">
+          <span class="codigo">{{ u.codigo }}</span>
+          <span class="info">
+            @if (u.unidades) {
+              {{ u.referencias }} ref. · {{ u.unidades }} uds
+            } @else { Vacía }
+            @if (texto()) { · {{ u.zona }} }
+          </span>
+          <span class="flecha" aria-hidden="true">{{ abierta() === u.codigo ? '▴' : '▾' }}</span>
+        </button>
+        @if (abierta() === u.codigo) {
+          <div class="detalle">
+            @for (n of u.contenido; track n.id) {
+              <a [routerLink]="['/neumatico', n.id]" class="ref">
+                <span><strong>{{ medida(n) }}</strong> {{ n.marca }} {{ n.modelo }}</span>
+                <span class="uds">{{ n.stock }}</span>
+              </a>
+            } @empty {
+              <p class="nada">No hay neumáticos con stock aquí.</p>
+            }
+            <div class="acciones-ubic">
+              <button type="button" (click)="editarUbicacion(u.codigo, u.zona)">Editar</button>
+              <button type="button" class="borrar" (click)="borrarUbicacion(u.codigo)" [disabled]="u.unidades > 0">Borrar</button>
+            </div>
+          </div>
+        }
+      </li>
+    } @empty {
+      <li class="nada">
+        @if (texto()) { Ninguna ubicación con «{{ texto() }}». } @else { Esta zona no tiene ubicaciones. Añade las etiquetas de los largueros con «+ Ubicación». }
+      </li>
     }
-  </section>
+  </ul>
 
-  <section class="reglas">
-    <h2 class="titulo-seccion">Reglas de colocación</h2>
-    <div class="tarjeta">
-      @for (r of almacen.reglas; track r.pasillo) {
-        <div class="regla"><span>{{ r.etiqueta }}</span><strong>Pasillo {{ r.pasillo }}</strong></div>
-      }
+  @if (!texto() && zona() !== SIN_ZONA) {
+    <div class="zona-acciones">
+      <button type="button" (click)="renombrarZona()">Renombrar «{{ zona() }}»</button>
+      <button type="button" (click)="borrarZona()" [disabled]="lista().length > 0">Borrar zona</button>
     </div>
-  </section>
-
-  <button type="button" class="btn btn-secundario" (click)="imprimir()">
-    <app-icono nombre="qr" [tam]="22" />Imprimir etiquetas QR del pasillo
-  </button>
+  }
 
   <section class="datos">
     <h2 class="titulo-seccion">Datos del almacén</h2>
-    <p>Se guardan en este móvil. Ahora hay {{ almacen.neumaticos().length }} referencias.</p>
+    <p>Se guardan en este móvil. Ahora hay {{ almacen.neumaticos().length }} referencias en {{ almacen.ubicaciones().length }} ubicaciones.</p>
     @if (confirmar(); as c) {
       <div class="confirmar" role="alert">
-        <span>{{ c === 'vaciar' ? '¿Vaciar el almacén? Se borran todas las referencias y movimientos.' : '¿Cargar los datos de ejemplo? Se pierde lo que hayas dado de alta.' }}</span>
+        <span>{{ c === 'vaciar' ? '¿Quitar todos los neumáticos? Se mantienen las zonas y ubicaciones.' : '¿Cargar los datos de ejemplo? Se pierde lo que hayas dado de alta.' }}</span>
         <div>
-          <button type="button" class="no" (click)="confirmar.set(null)">Cancelar</button>
+          <button type="button" (click)="confirmar.set(null)">Cancelar</button>
           <button type="button" class="si" (click)="aplicar()">Sí, {{ c === 'vaciar' ? 'vaciar' : 'cargar' }}</button>
         </div>
       </div>
     } @else {
-      <div class="acciones">
+      <div class="dos-pequenos">
         <button type="button" (click)="confirmar.set('vaciar')">Empezar vacío</button>
         <button type="button" (click)="confirmar.set('ejemplo')">Datos de ejemplo</button>
       </div>

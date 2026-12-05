@@ -81,19 +81,21 @@
       </label>
     </details>
 
+    <section class="tarjeta grupo">
+      <app-selector-ubicacion [(codigo)]="ubicacion" [(zona)]="zonaNueva" [sugerencia]="sugerencia()"
+        [invalido]="intentado() && !hueco()" />
+    </section>
+
     <section class="ubicacion" [class.vacia]="!hueco()" aria-live="polite">
       <app-icono nombre="pin" [tam]="36" [grosor]="1.8" />
       <div>
         @if (hueco(); as h) {
           <span class="sub">Va en</span>
           <span class="codigo">{{ h }}</span>
-          <span class="sub">{{ describirHueco(h) }}</span>
-        } @else if (medidaOk()) {
-          <span class="codigo peq">Sin hueco libre</span>
-          <span class="sub">Pasillo {{ regla()?.pasillo }} lleno</span>
+          <span class="sub">{{ zonaHueco() }}</span>
         } @else {
-          <span class="codigo peq">Escribe la medida</span>
-          <span class="sub">y te asigno hueco según la llanta</span>
+          <span class="codigo peq">Elige la ubicación</span>
+          <span class="sub">Escribe la medida y te propongo una</span>
         }
       </div>
     </section>

@@ -12,7 +12,7 @@ Implementa las cuatro pantallas del diseño:
 | `#/neumatico/:id` | Neumático identificado | Ficha con datos de la etiqueta europea, hueco asignado según las reglas de colocación, stock y botones para **guardar** (entrada) o **dar salida**. |
 | `#/recuento` | Recuento | Carga el listado del programa (Excel o JSON del recuento), cuenta escaneando o a mano y muestra las diferencias. Exporta a Excel y a JSON con `CANTIDAD_RECONTADA`. |
 | `#/buscar` | Buscar | Búsqueda libre por medida, marca, modelo o EAN con filtro por temporada. Avisa de neumáticos con DOT de más de 5 años. |
-| `#/ubicaciones` | Ubicaciones | Mapa de huecos por pasillo (lleno / con hueco / vacío), detalle del hueco seleccionado y reglas de colocación. |
+| `#/ubicaciones` | Ubicaciones | Ubicaciones reales del taller (la etiqueta del larguero: A-753, T-01…) agrupadas por zonas (Tienda, Rampa…). Ver qué hay en cada una, añadir, renombrar, mover de zona y borrar. |
 
 ### Lector real
 
@@ -21,8 +21,9 @@ La pantalla **Escanear** usa la cámara trasera del móvil con [ZXing](https://g
 - **QR etiqueta UE**: lee la URL de EPREL (`https://eprel.ec.europa.eu/qr/<nº>`) y busca por nº EPREL.
 - **Código de barras**: EAN-13, EAN-8, UPC y Code 128; busca por EAN.
 - Si el neumático ya está en el almacén abre su ficha; si no, abre **Neumático nuevo** con el código
-  rellenado. Al escribir la medida (`205/55 R16 91V`) asigna hueco automáticamente: pasillo según la
-  llanta y el hueco libre más cercano a otros de la misma medida.
+  rellenado. Al escribir la medida propone ubicación: donde ya hay neumáticos de esa medida (mejor de la misma
+  marca), si no donde hay otros de la misma llanta, y si no la última usada. Se puede escribir cualquier otra;
+  si no existe se crea en la zona que se elija.
 
 La cámara sólo funciona en **HTTPS** (o `localhost`).
 

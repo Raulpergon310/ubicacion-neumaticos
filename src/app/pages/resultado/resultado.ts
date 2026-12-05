@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { AlmacenService, describirHueco } from '../../core/almacen.service';
+import { AlmacenService, SIN_ZONA, normalizarCodigo } from '../../core/almacen.service';
+import { SelectorUbicacion } from '../../shared/selector-ubicacion';
 import { Icono } from '../../shared/icono';
 import { urlEprel } from '../../core/codigos';
 
@@ -9,7 +10,7 @@ const NOMBRE_TEMPORADA = { verano: 'Verano', invierno: 'Invierno', todo: 'Todo t
 @Component({
   selector: 'app-resultado',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Icono],
+  imports: [RouterLink, Icono, SelectorUbicacion],
   templateUrl: './resultado.html',
   styleUrls: ['../../shared/pagina.css', './resultado.css'],
 })
@@ -23,18 +24,20 @@ export class Resultado {
   readonly nuevo = input<string>();
 
   protected readonly n = computed(() => this.almacen.porId(this.id()));
-  protected readonly regla = computed(() => {
+  protected readonly zona = computed(() => {
     const n = this.n();
-    return n ? this.almacen.reglaPara(n.llanta) : undefined;
+    return n ? this.almacen.zonaDe(n.hueco) : '';
   });
-  /** Otras referencias de la misma medida en el mismo pasillo */
+  /** Otras referencias con stock en la misma ubicación */
   protected readonly vecinos = computed(() => {
     const n = this.n();
-    if (!n) return 0;
-    return this.almacen
-      .neumaticos()
-      .filter((x) => x.id !== n.id && x.anchoPerfil === n.anchoPerfil && x.llanta === n.llanta && x.hueco[0] === n.hueco[0]).length;
+    if (!n) return [];
+    return this.almacen.contenido(n.hueco).filter((x) => x.id !== n.id && x.stock > 0);
   });
+  /** Mover de ubicación */
+  protected readonly moviendo = signal(false);
+  protected readonly destino = signal('');
+  protected readonly zonaDestino = signal(this.almacen.zonas()[0] ?? SIN_ZONA);
   protected readonly viejo = computed(() => {
     const n = this.n();
     return !!n && this.almacen.esViejo(n);
@@ -47,8 +50,20 @@ export class Resultado {
   protected readonly kmh = computed(() => this.almacen.kmh(this.n()?.codigoVelocidad ?? ''));
 
   protected readonly cantidad = signal(4);
-  protected readonly describirHueco = describirHueco;
   protected readonly urlEprel = urlEprel;
+
+  empezarMover(): void {
+    this.destino.set('');
+    this.moviendo.set(true);
+  }
+
+  confirmarMover(): void {
+    const n = this.n();
+    const destino = normalizarCodigo(this.destino());
+    if (!n || !destino) return;
+    this.almacen.mover(n.id, destino, this.zonaDestino());
+    this.moviendo.set(false);
+  }
 
   menos(): void {
     this.cantidad.update((c) => Math.max(1, c - 1));
