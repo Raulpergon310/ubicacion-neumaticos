@@ -22,6 +22,8 @@ export interface DatosEprel {
   nieve: boolean;
   hielo: boolean;
   temporada: Temporada;
+  /** false si la temporada es una suposición (3PMSF y el nombre no aclara si es invierno o todo tiempo) */
+  temporadaSegura: boolean;
 }
 
 export type ResultadoEprel =
@@ -165,6 +167,7 @@ export function mapear(eprel: string, json: unknown): DatosEprel | null {
 
   const nieve = bool('severeSnowTyre', 'snowTyre');
   const hielo = bool('iceTyre');
+  const { temporada, temporadaSegura } = deducirTemporada(txt('commercialName', 'tradeName'), nieve, hielo);
   const xl = /XL|EXTRA/i.test(txt('loadCapacityIndicator', 'loadVersion'));
   return {
     eprel,
@@ -183,9 +186,25 @@ export function mapear(eprel: string, json: unknown): DatosEprel | null {
     ruidoClase: txt('externalRollingNoiseClass', 'noiseClass') || undefined,
     nieve,
     hielo,
-    // Con símbolo de nieve (3PMSF) puede ser invierno o todo tiempo; se puede cambiar a mano
-    temporada: nieve ? 'todo' : 'verano',
+    temporada,
+    temporadaSegura,
   };
+}
+
+// EPREL no tiene campo de temporada. El símbolo de nieve (3PMSF) lo llevan los de invierno y los de todo tiempo,
+// así que se decide por el nombre comercial (comprobado con una muestra de fichas reales de EPREL).
+const RE_TODO_TIEMPO =
+  /all[\s-]?seasons?|all[\s-]?weather|4[\s-]?seasons?|\b4S\b|quatrac|cross ?climate|multi[\s-]?seasons?|weather ?control|season ?master|\bA\/T\b|all[\s-]?terrain|\bAT\d?\b|terramax|\bKO2\b|\bHA3\d\b|kinergy 4s/i;
+const RE_INVIERNO =
+  /winter|snow|alpin|\bwin\b|bluewin|frost|nordic|\bice\b|icept|i\*cept|polar|blizzak|sottozero|wintrac|ultra ?grip|everest|\bWS\d|\bCW\d|\bKW\d|hakkapeliitta|\bW\d{3}\b|arctic|tundra/i;
+
+export function deducirTemporada(nombre: string, nieve: boolean, hielo: boolean): { temporada: Temporada; temporadaSegura: boolean } {
+  if (hielo) return { temporada: 'invierno', temporadaSegura: true };
+  if (RE_TODO_TIEMPO.test(nombre)) return { temporada: 'todo', temporadaSegura: true };
+  if (RE_INVIERNO.test(nombre)) return { temporada: 'invierno', temporadaSegura: true };
+  // Con 3PMSF y nombre que no aclara: más probable invierno o todo tiempo; se avisa para revisarlo
+  if (nieve) return { temporada: 'todo', temporadaSegura: false };
+  return { temporada: 'verano', temporadaSegura: true };
 }
 
 function leer(clave: string): string | null {

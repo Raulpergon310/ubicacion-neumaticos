@@ -60,19 +60,17 @@
       <div class="tarjeta"><span>Ruido</span><strong>@if (n.ruidoDb) {{{ n.ruidoDb }} dB}@else {—}@if (n.ruidoClase) { · {{ n.ruidoClase }}}</strong></div>
     </section>
 
-    <div class="tarjeta unidades">
-      <span>Unidades</span>
-      <div class="contador">
-        <button type="button" aria-label="Quitar una" (click)="menos()" [disabled]="cantidad() <= 1">−</button>
-        <span aria-live="polite">{{ cantidad() }}</span>
-        <button type="button" aria-label="Añadir una" (click)="mas()">+</button>
-      </div>
-    </div>
+    <p class="una-lectura">Cada lectura es <strong>1 neumático</strong>. Para meter o sacar otro, escanéalo.</p>
   </main>
 
   <footer>
-    <button type="button" class="btn btn-secundario" (click)="darSalida()" [disabled]="n.stock === 0">Dar salida</button>
-    <button type="button" class="btn btn-primario" (click)="guardar()">Guardar en {{ n.hueco }}</button>
+    @if (nuevo()) {
+      <!-- La unidad ya se contó al darla de alta: aquí no se puede volver a sumar -->
+      <a routerLink="/escanear" class="btn btn-primario">Escanear el siguiente</a>
+    } @else {
+      <button type="button" class="btn btn-secundario" (click)="darSalida()" [disabled]="n.stock === 0 || hecho()">Sacar 1</button>
+      <button type="button" class="btn btn-primario" (click)="guardar()" [disabled]="hecho()">Guardar 1 en {{ n.hueco }}</button>
+    }
   </footer>
 } @else {
   <main>

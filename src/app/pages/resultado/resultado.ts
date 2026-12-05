@@ -49,7 +49,8 @@ export class Resultado {
   protected readonly kg = computed(() => this.almacen.kg(this.n()?.indiceCarga ?? 0));
   protected readonly kmh = computed(() => this.almacen.kmh(this.n()?.codigoVelocidad ?? ''));
 
-  protected readonly cantidad = signal(4);
+  /** Una lectura = una unidad; evita que un doble toque la cuente dos veces */
+  protected readonly hecho = signal(false);
   protected readonly urlEprel = urlEprel;
 
   empezarMover(): void {
@@ -65,21 +66,17 @@ export class Resultado {
     this.moviendo.set(false);
   }
 
-  menos(): void {
-    this.cantidad.update((c) => Math.max(1, c - 1));
-  }
-
-  mas(): void {
-    this.cantidad.update((c) => c + 1);
-  }
-
   guardar(): void {
-    this.almacen.registrar(this.id(), this.cantidad());
+    if (this.hecho()) return;
+    this.hecho.set(true);
+    this.almacen.registrar(this.id(), 1);
     this.router.navigate(['/escanear']);
   }
 
   darSalida(): void {
-    this.almacen.registrar(this.id(), -this.cantidad());
+    if (this.hecho()) return;
+    this.hecho.set(true);
+    this.almacen.registrar(this.id(), -1);
     this.router.navigate(['/escanear']);
   }
 }

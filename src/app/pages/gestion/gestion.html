@@ -72,10 +72,10 @@
                 <td class="zona">{{ n.zona }}</td>
                 <td class="num" [class.viejo]="n.viejo" [title]="n.viejo ? 'Más de 5 años: sacar primero' : ''">{{ n.dotAnio ?? '—' }}</td>
                 <td class="num">
+                  <!-- Las entradas sólo se hacen escaneando (una unidad por lectura); desde el PC sólo se puede quitar -->
                   <span class="stock">
-                    <button type="button" [attr.aria-label]="'Quitar una unidad de ' + n.medidaTexto" [disabled]="n.stock === 0" (click)="cambiar(n.id, -1)">−</button>
+                    <button type="button" [attr.aria-label]="'Quitar una unidad de ' + n.medidaTexto" title="Quitar 1 (salida o corrección)" [disabled]="n.stock === 0" (click)="cambiar(n.id, -1)">−</button>
                     <strong>{{ n.stock }}</strong>
-                    <button type="button" [attr.aria-label]="'Añadir una unidad de ' + n.medidaTexto" (click)="cambiar(n.id, 1)">+</button>
                   </span>
                 </td>
                 <td><a [routerLink]="['/neumatico', n.id]" class="ficha">Ficha</a></td>

@@ -97,7 +97,8 @@ export class Gestion {
     return o.col !== col ? 'none' : o.asc ? 'ascending' : 'descending';
   }
 
-  protected cambiar(id: string, cantidad: number): void {
+  /** Sólo se permite quitar: las entradas se hacen escaneando, una unidad por lectura. */
+  protected cambiar(id: string, cantidad: -1): void {
     this.almacen.registrar(id, cantidad);
   }
 

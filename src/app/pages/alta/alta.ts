@@ -38,7 +38,6 @@ export class Alta {
     consumo: signal(''),
     mojado: signal(''),
     ruido: signal<number | null>(null),
-    cantidad: signal(4),
   };
 
   protected readonly temporadas: { id: Temporada; nombre: string }[] = [
@@ -53,6 +52,8 @@ export class Alta {
   protected readonly eprelEstado = signal<'nada' | 'cargando' | 'ok' | 'ok-manual' | 'no-existe' | 'no-neumatico' | 'sin-conexion' | 'sin-servidor'>('nada');
   /** El nº EPREL lo ha escrito alguien (no viene del QR): puede ser otro nº de la etiqueta */
   private eprelEscrito = false;
+  /** EPREL no dice la temporada: true si la deducida es una suposición */
+  protected readonly temporadaDudosa = signal(false);
   private verificado = false;
   private iniciado = false;
 
@@ -75,7 +76,6 @@ export class Alta {
     if (!this.f.marca().trim()) e.push('Falta la marca');
     if (!this.medidaOk()) e.push('Medida no válida (ej. 205/55 R16 91V)');
     if (!this.hueco()) e.push('Elige la ubicación (ej. A-753)');
-    if (this.f.cantidad() < 1) e.push('Cantidad mínima 1');
     return e;
   });
 
@@ -122,19 +122,12 @@ export class Alta {
     this.f.modelo.set(d.modelo);
     this.f.medida.set(medida(d));
     this.f.temporada.set(d.temporada);
+    this.temporadaDudosa.set(!d.temporadaSegura);
     this.f.consumo.set(d.consumo ?? '');
     this.f.mojado.set(d.mojado ?? '');
     this.f.ruido.set(d.ruidoDb ?? null);
     // Algunos fabricantes ponen el EAN como identificador del modelo
     if (!this.f.ean() && /^\d{13}$/.test(d.identificador)) this.f.ean.set(d.identificador);
-  }
-
-  menos(): void {
-    this.f.cantidad.update((c) => Math.max(1, c - 1));
-  }
-
-  mas(): void {
-    this.f.cantidad.update((c) => c + 1);
   }
 
   guardar(): void {
@@ -155,7 +148,7 @@ export class Alta {
         consumo: this.f.consumo() || undefined,
         mojado: this.f.mojado() || undefined,
         ruidoDb: this.f.ruido() ?? undefined,
-        cantidad: this.f.cantidad(),
+        cantidad: 1, // una lectura = un neumático
         verificadoEprel: this.verificado,
       },
       hueco,

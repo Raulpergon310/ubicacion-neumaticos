@@ -49,15 +49,6 @@ summary { font-size: 15px; font-weight: 700; color: var(--azul); cursor: pointer
 .codigo { font-size: 34px; font-weight: 800; line-height: 1; }
 .codigo.peq { font-size: 20px; }
 
-.unidades { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 6px 16px; }
-.unidades > span { font-size: 16px; font-weight: 700; }
-.contador { display: flex; align-items: center; gap: 4px; }
-.contador button {
-  width: 44px; height: 44px; border: 0; border-radius: 10px;
-  background: var(--gris-boton); color: var(--azul); font-size: 24px; font-weight: 700;
-}
-.contador button:disabled { opacity: 0.4; }
-.contador span { min-width: 44px; text-align: center; font-size: 24px; font-weight: 800; }
 
 .errores {
   margin: 0; padding: 10px 14px 10px 30px; border-radius: 10px;
@@ -81,3 +72,5 @@ footer .btn { width: 100%; border: 0; }
 .estado-eprel.mal { color: var(--rojo-oscuro); }
 .estado-eprel.aviso { color: #6b4a00; background: #fff4d6; padding: 8px 10px; border-radius: 8px; }
 .enlace { border: 0; background: none; padding: 0; color: var(--rojo); font-weight: 700; text-decoration: underline; }
+.una-lectura { margin: 0; font-size: 14px; color: var(--texto-2); text-align: center; }
+.una-lectura strong { color: var(--azul); }

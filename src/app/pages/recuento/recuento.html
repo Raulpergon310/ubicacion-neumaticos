@@ -82,6 +82,11 @@
 
     @if (escaneo()) {
       <app-lector modo="todo" [encendido]="camara()" (leido)="leido($event)" />
+      @if (esperandoSiguiente()) {
+        <button type="button" class="btn btn-primario siguiente" (click)="leerSiguiente()">
+          <app-icono nombre="escanear" [tam]="22" />Leer siguiente neumático
+        </button>
+      }
     }
     <button type="button" class="btn" [class.btn-primario]="!escaneo()" [class.btn-secundario]="escaneo()" (click)="alternarEscaneo()">
       <app-icono nombre="escanear" [tam]="22" />{{ escaneo() ? 'Parar escáner' : 'Escanear neumáticos' }}
@@ -115,9 +120,9 @@
             </small>
           </div>
           <div class="cuenta">
+            <!-- Sólo se suma escaneando (una unidad por lectura); el − es para corregir una lectura equivocada -->
             <button type="button" (click)="sumar(l, -1)" [disabled]="l.contado === 0" [attr.aria-label]="'Quitar uno de ' + l.descripcion">−</button>
-            <input type="number" inputmode="numeric" min="0" [value]="l.contado" (change)="fijar(l, $any($event.target).value)" [attr.aria-label]="'Contado de ' + l.descripcion" />
-            <button type="button" (click)="sumar(l, 1)" [attr.aria-label]="'Añadir uno a ' + l.descripcion">+</button>
+            <strong class="contado" [attr.aria-label]="'Contado de ' + l.descripcion">{{ l.contado }}</strong>
             <span class="sistema" title="Cantidad en sistema">/ {{ l.sistema }}</span>
           </div>
         </li>

@@ -62,9 +62,12 @@
       </div>
       <div class="chips" role="group" aria-label="Temporada">
         @for (t of temporadas; track t.id) {
-          <button type="button" [attr.aria-pressed]="f.temporada() === t.id" (click)="f.temporada.set(t.id)">{{ t.nombre }}</button>
+          <button type="button" [attr.aria-pressed]="f.temporada() === t.id" (click)="f.temporada.set(t.id); temporadaDudosa.set(false)">{{ t.nombre }}</button>
         }
       </div>
+      @if (temporadaDudosa()) {
+        <p class="estado-eprel aviso">Lleva el símbolo de nieve y por el nombre no se sabe si es de invierno o de todo tiempo. Elige la temporada.</p>
+      }
     </section>
 
     <details class="tarjeta grupo">
@@ -110,14 +113,7 @@
       </div>
     </section>
 
-    <div class="tarjeta unidades">
-      <span>Unidades que entran</span>
-      <div class="contador">
-        <button type="button" aria-label="Quitar una" (click)="menos()" [disabled]="f.cantidad() <= 1">−</button>
-        <span aria-live="polite">{{ f.cantidad() }}</span>
-        <button type="button" aria-label="Añadir una" (click)="mas()">+</button>
-      </div>
-    </div>
+    <p class="una-lectura">Entra <strong>1 neumático</strong> por lectura. Los siguientes, escanéalos uno a uno.</p>
 
     @if (intentado() && errores().length) {
       <ul class="errores" role="alert">

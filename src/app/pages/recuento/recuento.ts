@@ -57,6 +57,8 @@ export class Recuento {
   protected readonly escaneo = signal(false);
   /** Pausa momentánea mientras se procesa una lectura o se elige línea */
   private readonly pausa = signal(false);
+  /** Se acaba de contar una lectura: el escáner espera a «Leer siguiente» */
+  protected readonly esperandoSiguiente = signal(false);
   protected readonly camara = computed(() => this.escaneo() && !this.pausa());
   protected readonly filtro = signal<Filtro>('todas');
   protected readonly texto = signal('');
@@ -113,6 +115,7 @@ export class Recuento {
 
   alternarEscaneo(): void {
     this.pausa.set(false);
+    this.esperandoSiguiente.set(false);
     this.escaneo.update((v) => !v);
   }
 
@@ -219,7 +222,7 @@ export class Recuento {
     if (codigo) this.recuento.vincular(codigo, linea.id);
     this.ultima.set(linea.id);
     this.avisar(`+1 ${ahora.descripcion} → ${ahora.contado} de ${ahora.sistema}`, ahora.contado > ahora.sistema ? 'aviso' : 'ok');
-    this.reanudar();
+    this.reanudar(true);
   }
 
   private preguntar(e: Eleccion): void {
@@ -241,7 +244,7 @@ export class Recuento {
     const l = this.recuento.anadirSobrante(e.descripcionNueva, e.codigo);
     this.ultima.set(l.id);
     this.avisar(`Añadido como "no está en el listado": ${l.descripcion}`, 'aviso');
-    this.reanudar();
+    this.reanudar(true);
   }
 
   cancelarEleccion(): void {
@@ -254,15 +257,22 @@ export class Recuento {
     this.ultima.set(l.id);
   }
 
-  fijar(l: LineaRecuento, valor: string): void {
-    this.recuento.fijar(l.id, Number(valor));
+  /**
+   * Cada lectura cuenta una sola unidad: tras contar, el escáner queda parado hasta pulsar «Leer siguiente».
+   * (Antes se reanudaba solo y, si la etiqueta seguía delante, el mismo neumático se contaba otra vez.)
+   * Si no se ha contado nada (cancelar, sobrante), se sigue leyendo.
+   */
+  private reanudar(contado = false): void {
+    if (contado) {
+      this.esperandoSiguiente.set(true);
+      return;
+    }
+    if (!this.eleccion()) this.pausa.set(false);
   }
 
-  /** Tras un escaneo seguimos leyendo (modo ráfaga) */
-  private reanudar(): void {
-    setTimeout(() => {
-      if (!this.eleccion()) this.pausa.set(false);
-    }, 900);
+  leerSiguiente(): void {
+    this.esperandoSiguiente.set(false);
+    this.pausa.set(false);
   }
 
   private avisar(texto: string, tipo: 'ok' | 'aviso' | 'error'): void {
