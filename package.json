@@ -21,7 +21,8 @@
     "@zxing/browser": "^0.2.1",
     "@zxing/library": "^0.23.0",
     "rxjs": "~7.8.0",
-    "tslib": "^2.3.0"
+    "tslib": "^2.3.0",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@angular/build": "^22.3.0",

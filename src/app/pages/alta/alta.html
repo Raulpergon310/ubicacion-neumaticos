@@ -12,11 +12,23 @@
           <input name="ean" inputmode="numeric" autocomplete="off" [ngModel]="f.ean()" (ngModelChange)="f.ean.set($event)" />
         </label>
         <label>Nº EPREL
-          <input name="eprel" inputmode="numeric" autocomplete="off" [ngModel]="f.eprel()" (ngModelChange)="f.eprel.set($event)" />
+          <span class="con-boton">
+            <input name="eprel" inputmode="numeric" autocomplete="off" [ngModel]="f.eprel()" (ngModelChange)="f.eprel.set($event)" />
+            <button type="button" (click)="consultarEprel()" [disabled]="!f.eprel().trim() || eprelEstado() === 'cargando'" aria-label="Traer datos de EPREL">↻</button>
+          </span>
         </label>
       </div>
-      @if (linkEprel(); as url) {
-        <a class="eprel" [href]="url" target="_blank" rel="noopener">Ver la etiqueta en EPREL para copiar los datos ↗</a>
+      @switch (eprelEstado()) {
+        @case ('cargando') { <p class="estado-eprel">Consultando EPREL…</p> }
+        @case ('ok') { <p class="estado-eprel ok">✓ Datos rellenados desde EPREL. Revisa y da de alta.</p> }
+        @case ('no-existe') { <p class="estado-eprel mal">Ese nº no está en EPREL. Rellena los datos a mano.</p> }
+        @case ('sin-conexion') {
+          <p class="estado-eprel mal">No se pudo consultar EPREL (¿sin cobertura?).
+            <button type="button" class="enlace" (click)="consultarEprel()">Reintentar</button></p>
+        }
+      }
+      @if (linkEprel() && eprelEstado() !== 'ok') {
+        <a class="eprel" [href]="linkEprel()" target="_blank" rel="noopener">Ver la etiqueta en EPREL ↗</a>
       }
     </section>
 

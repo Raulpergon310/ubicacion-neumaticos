@@ -199,8 +199,8 @@ export function codigoHueco(pasillo: string, modulo: number, altura: number): st
   return `${pasillo}-${String(modulo).padStart(2, '0')}-${altura}`;
 }
 
-export function medida(n: Pick<Neumatico, 'anchoPerfil' | 'llanta' | 'indiceCarga' | 'codigoVelocidad' | 'xl'>): string {
-  return `${n.anchoPerfil} R${n.llanta} ${n.indiceCarga}${n.codigoVelocidad}${n.xl ? ' XL' : ''}`;
+export function medida(n: Pick<Neumatico, 'anchoPerfil' | 'llanta' | 'indiceCarga' | 'codigoVelocidad' | 'xl' | 'c'>): string {
+  return `${n.anchoPerfil} R${n.llanta}${n.c ? 'C' : ''} ${n.indiceCarga}${n.codigoVelocidad}${n.xl ? ' XL' : ''}`;
 }
 
 function medidaCompacta(n: Neumatico): string {

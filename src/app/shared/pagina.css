@@ -13,3 +13,5 @@ main {
   gap: 16px;
   padding: 16px 20px 20px;
 }
+/* Que ningún bloque se aplaste: el que sobra hace scroll */
+main > * { flex-shrink: 0; }

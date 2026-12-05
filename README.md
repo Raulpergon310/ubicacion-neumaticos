@@ -10,6 +10,7 @@ Implementa las cuatro pantallas del diseño:
 | `#/escanear` | Escanear | Elige QR de etiqueta UE o código de barras, simula una lectura o busca un EAN / nº EPREL a mano. Muestra los últimos movimientos. |
 | `#/alta` | Neumático nuevo | Alta de un código que no está en el almacén, con hueco asignado automáticamente. |
 | `#/neumatico/:id` | Neumático identificado | Ficha con datos de la etiqueta europea, hueco asignado según las reglas de colocación, stock y botones para **guardar** (entrada) o **dar salida**. |
+| `#/recuento` | Recuento | Carga el listado del programa (Excel o JSON del recuento), cuenta escaneando o a mano y muestra las diferencias. Exporta a Excel y a JSON con `CANTIDAD_RECONTADA`. |
 | `#/buscar` | Buscar | Búsqueda libre por medida, marca, modelo o EAN con filtro por temporada. Avisa de neumáticos con DOT de más de 5 años. |
 | `#/ubicaciones` | Ubicaciones | Mapa de huecos por pasillo (lleno / con hueco / vacío), detalle del hueco seleccionado y reglas de colocación. |
 
@@ -24,6 +25,27 @@ La pantalla **Escanear** usa la cámara trasera del móvil con [ZXing](https://g
   llanta y el hueco libre más cercano a otros de la misma medida.
 
 La cámara sólo funciona en **HTTPS** (o `localhost`).
+
+Detalles del lector:
+- En Chrome Android usa el detector nativo del navegador; en iPhone, ZXing.
+- Elige la cámara trasera principal (la gran angular no enfoca de cerca), con enfoque continuo, zoom inicial 1,5× y linterna si el móvil lo permite. Tocar la imagen vuelve a enfocar y hay botón para cambiar de cámara.
+- Algunas etiquetas llevan dos QR: en modo QR sólo acepta el de EPREL (`eprel.ec.europa.eu/qr/…`).
+
+### Datos de EPREL
+
+Al leer el QR se consulta `https://eprel.ec.europa.eu/api/product/<nº>` (pública, sin clave) y se rellenan
+marca, modelo, medida, carga, velocidad y etiqueta. Si el navegador bloquea la llamada directa (CORS) se prueba
+a través de `corsproxy.io` y `allorigins`. Se puede usar un proxy propio guardando su URL en
+`localStorage['eprel/proxy']` (con `{url}` donde va la URL de EPREL). Las respuestas se guardan en el móvil.
+
+### Recuento
+
+1. **Cargar listado**: `.xlsx`, `.xls`, `.csv` o el `.json` del ERP. Detecta solo las columnas
+   (`DESCRIPCION`, `CANTIDAD_CALCULADA`, `CODIGO_ERP`, `PRECIO_COSTE`… o `Artículo`, `Stock`, `Ref.`…) y se pueden cambiar.
+2. **Contar**: al escanear el QR de la etiqueta busca la línea por medida + marca (+ carga/velocidad).
+   Si hay dudas o es un código de barras desconocido pregunta una vez y lo recuerda.
+3. **Diferencias**: filtros *Diferencias*, *Sin contar* y *No en listado*; valor de la diferencia con el precio de coste.
+4. **Exportar**: Excel con sistema/contado/diferencia, o el mismo JSON con `CANTIDAD_RECONTADA` relleno.
 
 ### Datos
 

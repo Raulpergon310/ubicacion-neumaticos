@@ -3,6 +3,8 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AlmacenService, describirHueco } from '../../core/almacen.service';
 import { parsearMedida, urlEprel } from '../../core/codigos';
+import { DatosEprel, EprelService } from '../../core/eprel.service';
+import { medida } from '../../core/almacen.service';
 import { Temporada } from '../../core/models';
 import { Icono } from '../../shared/icono';
 
@@ -16,6 +18,7 @@ import { Icono } from '../../shared/icono';
 export class Alta {
   private readonly almacen = inject(AlmacenService);
   private readonly router = inject(Router);
+  private readonly eprelApi = inject(EprelService);
 
   /** Query params ?ean= / ?eprel= (withComponentInputBinding). */
   readonly ean = input<string>();
@@ -43,6 +46,9 @@ export class Alta {
   protected readonly clases = ['A', 'B', 'C', 'D', 'E'];
 
   protected readonly intentado = signal(false);
+  /** Estado de la consulta a EPREL */
+  protected readonly eprelEstado = signal<'nada' | 'cargando' | 'ok' | 'no-existe' | 'sin-conexion'>('nada');
+  private verificado = false;
   private iniciado = false;
 
   protected readonly medidaOk = computed(() => parsearMedida(this.f.medida()));
@@ -72,6 +78,34 @@ export class Alta {
     this.iniciado = true;
     this.f.ean.set(this.ean() ?? '');
     this.f.eprel.set(this.eprel() ?? '');
+    if (this.f.eprel()) void this.consultarEprel();
+  }
+
+  /** Rellena el formulario con los datos oficiales de la etiqueta. */
+  async consultarEprel(): Promise<void> {
+    const n = this.f.eprel().trim();
+    if (!n) return;
+    this.eprelEstado.set('cargando');
+    const r = await this.eprelApi.consultar(n);
+    if (!r.ok) {
+      this.eprelEstado.set(r.motivo === 'no-existe' ? 'no-existe' : 'sin-conexion');
+      return;
+    }
+    this.rellenar(r.datos);
+    this.eprelEstado.set('ok');
+  }
+
+  private rellenar(d: DatosEprel): void {
+    this.verificado = true;
+    this.f.marca.set(capitalizar(d.marca));
+    this.f.modelo.set(d.modelo);
+    this.f.medida.set(medida(d));
+    this.f.temporada.set(d.temporada);
+    this.f.consumo.set(d.consumo ?? '');
+    this.f.mojado.set(d.mojado ?? '');
+    this.f.ruido.set(d.ruidoDb ?? null);
+    // Algunos fabricantes ponen el EAN como identificador del modelo
+    if (!this.f.ean() && /^\d{13}$/.test(d.identificador)) this.f.ean.set(d.identificador);
   }
 
   menos(): void {
@@ -101,9 +135,15 @@ export class Alta {
         mojado: this.f.mojado() || undefined,
         ruidoDb: this.f.ruido() ?? undefined,
         cantidad: this.f.cantidad(),
+        verificadoEprel: this.verificado,
       },
       hueco,
     );
     this.router.navigate(['/neumatico', n.id], { replaceUrl: true, queryParams: { nuevo: 1 } });
   }
+}
+
+function capitalizar(s: string): string {
+  // "HANKOOK" -> "Hankook"; deja como están las marcas ya escritas con mayúsculas y minúsculas
+  return s === s.toUpperCase() ? s.charAt(0) + s.slice(1).toLowerCase() : s;
 }

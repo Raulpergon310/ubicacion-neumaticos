@@ -18,7 +18,7 @@ import { Icono, NombreIcono } from './icono';
   styles: `
     nav {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       background: var(--blanco);
       border-top: 1px solid var(--borde);
       min-height: 68px;
@@ -35,6 +35,7 @@ export class NavInferior {
   readonly secciones: { ruta: string; texto: string; icono: NombreIcono }[] = [
     { ruta: '/escanear', texto: 'Escanear', icono: 'escanear' },
     { ruta: '/buscar', texto: 'Buscar', icono: 'buscar' },
+    { ruta: '/recuento', texto: 'Recuento', icono: 'recuento' },
     { ruta: '/ubicaciones', texto: 'Ubicaciones', icono: 'ubicaciones' },
   ];
 }

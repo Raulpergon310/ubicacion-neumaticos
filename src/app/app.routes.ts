@@ -25,6 +25,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/buscar/buscar').then((m) => m.Buscar),
   },
   {
+    path: 'recuento',
+    title: 'Recuento · Almacén',
+    loadComponent: () => import('./pages/recuento/recuento').then((m) => m.Recuento),
+  },
+  {
     path: 'ubicaciones',
     title: 'Ubicaciones · Almacén',
     loadComponent: () => import('./pages/ubicaciones/ubicaciones').then((m) => m.Ubicaciones),

@@ -1,0 +1,170 @@
+<app-cabecera titulo="Recuento" />
+
+<main>
+  @if (!recuento.activo()) {
+    <!-- ===== Sin recuento: importar listado ===== -->
+    @if (importacion(); as imp) {
+      <section class="tarjeta bloque">
+        <h2>{{ imp.nombre }}</h2>
+        <p class="sub">{{ imp.filas.length }} filas · {{ reconocidas() }} con medida reconocida</p>
+        @if (columnas(); as col) {
+          <div class="columnas">
+            <label>Descripción
+              <select [ngModel]="col.descripcion" (ngModelChange)="cambiarColumna('descripcion', $event)">
+                <option value="">— elige —</option>
+                @for (c of imp.cabeceras; track c) { <option [value]="c">{{ c }}</option> }
+              </select>
+            </label>
+            <label>Cantidad en sistema
+              <select [ngModel]="col.cantidad" (ngModelChange)="cambiarColumna('cantidad', $event)">
+                <option value="">— elige —</option>
+                @for (c of imp.cabeceras; track c) { <option [value]="c">{{ c }}</option> }
+              </select>
+            </label>
+            <label>Código (opcional)
+              <select [ngModel]="col.codigo ?? ''" (ngModelChange)="cambiarColumna('codigo', $event)">
+                <option value="">—</option>
+                @for (c of imp.cabeceras; track c) { <option [value]="c">{{ c }}</option> }
+              </select>
+            </label>
+            <label>Precio coste (opcional)
+              <select [ngModel]="col.precio ?? ''" (ngModelChange)="cambiarColumna('precio', $event)">
+                <option value="">—</option>
+                @for (c of imp.cabeceras; track c) { <option [value]="c">{{ c }}</option> }
+              </select>
+            </label>
+          </div>
+        }
+        @if (vistaPrevia().length) {
+          <ul class="previa">
+            @for (p of vistaPrevia(); track $index) {
+              <li>
+                <span>{{ p.descripcion }}</span>
+                <small>{{ p.tamano ?? 'medida no reconocida' }}{{ p.marca ? ' · ' + p.marca : '' }} · sistema: {{ p.cantidad }}</small>
+              </li>
+            }
+          </ul>
+        }
+        <div class="dos-botones">
+          <button type="button" class="btn btn-secundario" (click)="importacion.set(null)">Cancelar</button>
+          <button type="button" class="btn btn-primario" [disabled]="!columnas()?.descripcion || !columnas()?.cantidad" (click)="empezar()">Empezar recuento</button>
+        </div>
+      </section>
+    } @else {
+      <section class="tarjeta bloque intro">
+        <h2>Compara el stock con lo que hay en la estantería</h2>
+        <ol>
+          <li>Carga el listado del programa: <strong>Excel</strong> (.xlsx, .xls, .csv) o el <strong>JSON</strong> del recuento.</li>
+          <li>Escanea el QR de la etiqueta de cada neumático (o suma a mano).</li>
+          <li>Mira las diferencias y exporta el resultado.</li>
+        </ol>
+        <label class="btn btn-primario archivo">
+          <input type="file" accept=".xlsx,.xls,.csv,.json,application/json,text/csv" (change)="elegirArchivo($event)" />
+          {{ cargandoArchivo() ? 'Leyendo…' : 'Cargar listado' }}
+        </label>
+        @if (errorImport()) {
+          <p class="error" role="alert">{{ errorImport() }}</p>
+        }
+      </section>
+    }
+  } @else {
+    <!-- ===== Recuento en marcha ===== -->
+    @let r = recuento.resumen();
+    <section class="resumen tarjeta">
+      <div><strong>{{ r.contado }}</strong><span>contadas</span></div>
+      <div><strong>{{ r.sistema }}</strong><span>en sistema</span></div>
+      <div [class.mal]="r.faltan"><strong>{{ r.faltan }}</strong><span>faltan</span></div>
+      <div [class.aviso]="r.sobran"><strong>{{ r.sobran }}</strong><span>sobran</span></div>
+    </section>
+    @if (r.valor !== null && r.diferencias) {
+      <p class="valor">Valor de la diferencia: <strong [class.neg]="r.valor < 0">{{ r.valor.toFixed(2) }} €</strong></p>
+    }
+
+    @if (escaneo()) {
+      <app-lector modo="todo" [encendido]="camara()" (leido)="leido($event)" />
+    }
+    <button type="button" class="btn" [class.btn-primario]="!escaneo()" [class.btn-secundario]="escaneo()" (click)="alternarEscaneo()">
+      <app-icono nombre="escanear" [tam]="22" />{{ escaneo() ? 'Parar escáner' : 'Escanear neumáticos' }}
+    </button>
+
+    @if (procesando()) {
+      <p class="mensaje" role="status">Consultando EPREL…</p>
+    } @else if (mensaje(); as m) {
+      <p class="mensaje" [class]="m.tipo" role="status">{{ m.texto }}</p>
+    }
+
+    <div class="filtros" role="group" aria-label="Filtro">
+      @for (f of filtros; track f.id) {
+        <button type="button" [attr.aria-pressed]="filtro() === f.id" (click)="filtro.set(f.id)">
+          {{ f.nombre }} <span>{{ contadores()[f.id] }}</span>
+        </button>
+      }
+    </div>
+    <input class="buscar" type="search" placeholder="Buscar medida, marca o código" [ngModel]="texto()" (ngModelChange)="texto.set($event)" aria-label="Buscar en el listado" />
+
+    <ul class="lineas">
+      @for (l of visibles(); track l.id) {
+        <li class="linea tarjeta" [class]="estado(l)" [class.ultima]="ultima() === l.id">
+          <div class="info">
+            <span class="desc">{{ l.descripcion }}</span>
+            <small>
+              @if (l.sobrante) { No está en el listado } @else { {{ l.codigo || '—' }} }
+              @if (l.contado !== l.sistema && (l.contado > 0 || l.sobrante)) {
+                · <b>{{ l.contado - l.sistema > 0 ? '+' : '' }}{{ l.contado - l.sistema }}</b>
+              }
+            </small>
+          </div>
+          <div class="cuenta">
+            <button type="button" (click)="sumar(l, -1)" [disabled]="l.contado === 0" [attr.aria-label]="'Quitar uno de ' + l.descripcion">−</button>
+            <input type="number" inputmode="numeric" min="0" [value]="l.contado" (change)="fijar(l, $any($event.target).value)" [attr.aria-label]="'Contado de ' + l.descripcion" />
+            <button type="button" (click)="sumar(l, 1)" [attr.aria-label]="'Añadir uno a ' + l.descripcion">+</button>
+            <span class="sistema" title="Cantidad en sistema">/ {{ l.sistema }}</span>
+          </div>
+        </li>
+      } @empty {
+        <li class="vacio">Nada que mostrar con este filtro.</li>
+      }
+    </ul>
+
+    <section class="acciones">
+      <button type="button" class="btn btn-primario" (click)="exportarExcel()">Exportar a Excel</button>
+      @if (recuento.formato() === 'json') {
+        <button type="button" class="btn btn-secundario" (click)="exportarJson()">Exportar JSON para el programa</button>
+      }
+      @if (confirmarDescartar()) {
+        <div class="confirmar" role="alert">
+          <span>¿Borrar este recuento? Exporta antes si lo necesitas.</span>
+          <div>
+            <button type="button" (click)="confirmarDescartar.set(false)">Cancelar</button>
+            <button type="button" class="si" (click)="descartar()">Sí, borrar</button>
+          </div>
+        </div>
+      } @else {
+        <button type="button" class="enlace" (click)="confirmarDescartar.set(true)">Empezar otro recuento ({{ recuento.nombre() }})</button>
+      }
+    </section>
+  }
+</main>
+
+@if (eleccion(); as e) {
+  <div class="fondo" (click)="cancelarEleccion()"></div>
+  <section class="hoja" role="dialog" aria-modal="true" aria-labelledby="titulo-eleccion">
+    <h2 id="titulo-eleccion">{{ e.titulo }}</h2>
+    <p>{{ e.detalle }}</p>
+    <input type="search" placeholder="Buscar en el listado" [ngModel]="busquedaEleccion()" (ngModelChange)="busquedaEleccion.set($event)" aria-label="Buscar línea" />
+    <ul>
+      @for (l of opcionesEleccion(); track l.id) {
+        <li>
+          <button type="button" (click)="elegir(l)">
+            <span>{{ l.descripcion }}</span>
+            <small>{{ l.contado }} / {{ l.sistema }}</small>
+          </button>
+        </li>
+      }
+    </ul>
+    <div class="dos-botones">
+      <button type="button" class="btn btn-secundario" (click)="cancelarEleccion()">Cancelar</button>
+      <button type="button" class="btn btn-primario" (click)="anadirSobrante()">No está en el listado</button>
+    </div>
+  </section>
+}

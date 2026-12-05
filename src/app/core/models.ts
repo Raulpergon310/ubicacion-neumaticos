@@ -15,6 +15,8 @@ export interface Neumatico {
   indiceCarga: number;
   codigoVelocidad: string;
   xl?: boolean;
+  /** Furgoneta (R16C) */
+  c?: boolean;
   temporada: Temporada;
   /** Etiqueta europea (opcional en altas manuales) */
   consumo?: string;
