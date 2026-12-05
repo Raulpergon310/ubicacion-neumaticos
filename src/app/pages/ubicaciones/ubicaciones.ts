@@ -2,7 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AlmacenService, SIN_ZONA, medida } from '../../core/almacen.service';
+import { SyncService } from '../../core/sync.service';
 import { Cabecera } from '../../shared/cabecera';
+import { Servidor } from '../../shared/servidor';
 
 type Edicion =
   | { tipo: 'nueva-ubicacion'; codigo: string; zona: string }
@@ -13,12 +15,13 @@ type Edicion =
 @Component({
   selector: 'app-ubicaciones',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, Cabecera],
+  imports: [FormsModule, RouterLink, Cabecera, Servidor],
   templateUrl: './ubicaciones.html',
   styleUrls: ['../../shared/pagina.css', './ubicaciones.css'],
 })
 export class Ubicaciones {
   protected readonly almacen = inject(AlmacenService);
+  protected readonly sync = inject(SyncService);
   protected readonly medida = medida;
   protected readonly SIN_ZONA = SIN_ZONA;
 

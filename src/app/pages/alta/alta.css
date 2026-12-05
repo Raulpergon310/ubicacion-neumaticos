@@ -79,4 +79,5 @@ footer .btn { width: 100%; border: 0; }
 .estado-eprel { margin: 0; font-size: 14px; font-weight: 600; color: var(--texto-2); }
 .estado-eprel.ok { color: var(--verde); }
 .estado-eprel.mal { color: var(--rojo-oscuro); }
+.estado-eprel.aviso { color: #6b4a00; background: #fff4d6; padding: 8px 10px; border-radius: 8px; }
 .enlace { border: 0; background: none; padding: 0; color: var(--rojo); font-weight: 700; text-decoration: underline; }

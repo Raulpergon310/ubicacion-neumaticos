@@ -1,7 +1,17 @@
 import { Routes } from '@angular/router';
 
+export const CONSULTA_ESCRITORIO = '(min-width: 1024px)';
+export const esEscritorio = () => typeof matchMedia !== 'undefined' && matchMedia(CONSULTA_ESCRITORIO).matches;
+
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'escanear' },
+  // En el PC se entra al panel de gestión; en el móvil, a escanear
+  { path: '', pathMatch: 'full', redirectTo: () => (esEscritorio() ? 'gestion' : 'escanear') },
+  {
+    path: 'gestion',
+    title: 'Panel de gestión · Almacén',
+    data: { ancho: true },
+    loadComponent: () => import('./pages/gestion/gestion').then((m) => m.Gestion),
+  },
   {
     path: 'escanear',
     title: 'Escanear · Almacén',

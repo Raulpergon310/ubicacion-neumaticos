@@ -114,8 +114,10 @@
   }
 
   <section class="datos">
+    <h2 class="titulo-seccion">Servidor</h2>
+    <app-servidor class="tarjeta servidor" />
     <h2 class="titulo-seccion">Datos del almacén</h2>
-    <p>Se guardan en este móvil. Ahora hay {{ almacen.neumaticos().length }} referencias en {{ almacen.ubicaciones().length }} ubicaciones.</p>
+    <p>Se guardan en este dispositivo{{ sync.activo() ? ' y en el servidor' : '' }}. Ahora hay {{ almacen.neumaticos().length }} referencias en {{ almacen.ubicaciones().length }} ubicaciones.</p>
     @if (confirmar(); as c) {
       <div class="confirmar" role="alert">
         <span>{{ c === 'vaciar' ? '¿Quitar todos los neumáticos? Se mantienen las zonas y ubicaciones.' : '¿Cargar los datos de ejemplo? Se pierde lo que hayas dado de alta.' }}</span>

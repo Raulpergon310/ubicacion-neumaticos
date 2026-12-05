@@ -1,0 +1,13 @@
+name = "almacen-neumaticos-api"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Orígenes que pueden llamar a la API (la web publicada). "*" vale para la prueba.
+ORIGENES = "*"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "almacen-neumaticos"
+# Pega aquí el id que devuelve `npx wrangler d1 create almacen-neumaticos`
+database_id = "00000000-0000-0000-0000-000000000000"

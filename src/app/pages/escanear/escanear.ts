@@ -43,7 +43,9 @@ export class Escanear {
     if (n) {
       this.router.navigate(['/neumatico', n.id]);
     } else {
-      this.router.navigate(['/alta'], { queryParams: { [c.tipo]: c.valor } });
+      // manual: el nº EPREL se ha escrito a mano (no viene del QR) y puede ser otro nº de la etiqueta
+      const manual = c.tipo === 'eprel' && c.bruto === c.valor ? { manual: 1 } : {};
+      this.router.navigate(['/alta'], { queryParams: { [c.tipo]: c.valor, ...manual } });
     }
   }
 

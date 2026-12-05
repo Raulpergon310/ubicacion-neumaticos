@@ -35,9 +35,20 @@ Detalles del lector:
 ### Datos de EPREL
 
 Al leer el QR se consulta `https://eprel.ec.europa.eu/api/product/<nº>` (pública, sin clave) y se rellenan
-marca, modelo, medida, carga, velocidad y etiqueta. Si el navegador bloquea la llamada directa (CORS) se prueba
-a través de `corsproxy.io` y `allorigins`. Se puede usar un proxy propio guardando su URL en
-`localStorage['eprel/proxy']` (con `{url}` donde va la URL de EPREL). Las respuestas se guardan en el móvil.
+marca, modelo, medida, carga, velocidad y etiqueta.
+
+**EPREL no manda cabeceras CORS**, así que el navegador bloquea la llamada directa ("No se pudo consultar EPREL").
+Los proxies públicos tampoco sirven ya (`corsproxy.io` pide clave de pago desde 2025, `allorigins` no responde).
+La solución es la **API propia** de la carpeta [`api/`](api/README.md) (Cloudflare Worker gratuito), que se
+consulta primero si está configurada. Las respuestas se guardan en el móvil.
+
+### Vista de PC y datos compartidos
+
+- En pantallas de 1024 px o más la app cambia a **diseño de escritorio**: barra lateral y **Panel de gestión**
+  (`#/gestion`) con el inventario completo en tabla (filtros, orden por columna, +/− stock, cambiar de ubicación,
+  exportar a Excel), resumen, unidades por zona y últimos movimientos.
+- Con la API propia configurada (**Ubicaciones → Servidor**), el almacén se guarda en la base de datos (Cloudflare D1)
+  y lo comparten todos los móviles y el PC. Ver [api/README.md](api/README.md) para desplegarla gratis.
 
 ### Recuento
 
@@ -82,6 +93,6 @@ Para activarlo: **Settings → Pages → Source: GitHub Actions**.
 
 ## Siguientes pasos
 
-- Consulta a la API de EPREL para rellenar la ficha a partir del QR.
-- Backend para compartir el stock entre varios móviles (ahora cada dispositivo guarda el suyo).
+- Desplegar la API (`api/`) en Cloudflare y poner su URL en `src/app/core/config.ts`.
+- Guardar cada movimiento por separado en la base de datos (ahora se guarda el almacén entero con versión).
 - PWA instalable para las PDAs / móviles del almacén.

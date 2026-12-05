@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-export type NombreIcono = 'escanear' | 'buscar' | 'ubicaciones' | 'atras' | 'check' | 'pin' | 'qr' | 'recuento';
+export type NombreIcono = 'escanear' | 'buscar' | 'ubicaciones' | 'atras' | 'check' | 'pin' | 'qr' | 'recuento' | 'panel';
 
 /** Iconos SVG de trazo, heredan el color con currentColor. */
 @Component({
@@ -19,6 +19,7 @@ export type NombreIcono = 'escanear' | 'buscar' | 'ubicaciones' | 'atras' | 'che
           <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" />
           <rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" />
         }
+        @case ('panel') { <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11" /> }
         @case ('atras') { <path d="m15 18-6-6 6-6" /> }
         @case ('check') { <path d="M20 6 9 17l-5-5" /> }
         @case ('pin') {

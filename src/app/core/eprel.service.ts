@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { apiUrl } from './config';
 import { Temporada } from './models';
 
 /** Datos de un neumático tal como los publica EPREL (registro europeo de etiquetado). */
@@ -25,7 +26,7 @@ export interface DatosEprel {
 
 export type ResultadoEprel =
   | { ok: true; datos: DatosEprel; via: string }
-  | { ok: false; motivo: 'no-existe' | 'sin-conexion' | 'formato' };
+  | { ok: false; motivo: 'no-existe' | 'sin-conexion' | 'formato' | 'sin-servidor' };
 
 const API = 'https://eprel.ec.europa.eu/api/product/';
 const CLAVE_CACHE = 'eprel/cache/v1';
@@ -84,11 +85,18 @@ export class EprelService {
         break;
       }
     }
-    return { ok: false, motivo: algunaRespondio ? 'no-existe' : 'sin-conexion' };
+    if (algunaRespondio) return { ok: false, motivo: 'no-existe' };
+    // Con internet pero sin API propia, el fallo es casi seguro el bloqueo CORS, no la cobertura
+    return { ok: false, motivo: navigator.onLine && !apiUrl() ? 'sin-servidor' : 'sin-conexion' };
   }
 
   private rutas(url: string): { nombre: string; destino: string }[] {
-    const lista: { nombre: string; destino: string }[] = [{ nombre: 'directa', destino: url }];
+    const lista: { nombre: string; destino: string }[] = [];
+    // 1. Nuestra API (Cloudflare Worker): es la única ruta fiable desde el navegador
+    const api = apiUrl();
+    if (api) lista.push({ nombre: 'api propia', destino: `${api}/eprel/${url.split('/').pop()}` });
+    // 2. Directa: EPREL no manda cabeceras CORS, así que en navegador casi siempre falla
+    lista.push({ nombre: 'directa', destino: url });
     const propio = leer(CLAVE_PROXY);
     if (propio) {
       lista.push({
@@ -96,14 +104,12 @@ export class EprelService {
         destino: propio.includes('{url}') ? propio.replace('{url}', encodeURIComponent(url)) : propio.replace(/\/?$/, '/') + url.split('/').pop(),
       });
     }
-    lista.push(
-      { nombre: 'corsproxy.io', destino: `https://corsproxy.io/?url=${encodeURIComponent(url)}` },
-      { nombre: 'allorigins', destino: `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}` },
-    );
-    // La que funcionó la última vez va primero
+    // Último recurso. corsproxy.io ya no sirve: desde 2025 pide clave de pago (responde 401).
+    lista.push({ nombre: 'allorigins', destino: `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}` });
+    // La que funcionó la última vez va primero (salvo que haya API propia, que siempre va primero)
     const via = leer(CLAVE_VIA);
     const i = lista.findIndex((r) => r.nombre === via);
-    if (i > 0) lista.unshift(...lista.splice(i, 1));
+    if (i > 0 && !api) lista.unshift(...lista.splice(i, 1));
     return lista;
   }
 }
@@ -134,6 +140,8 @@ type Json = Record<string, unknown>;
 export function mapear(eprel: string, json: unknown): DatosEprel | null {
   if (!json || typeof json !== 'object') return null;
   const o = json as Json;
+  // El mismo nº puede ser de otro tipo de producto (p. ej. 1028489 es una bombilla)
+  if (o['productGroup'] && o['productGroup'] !== 'tyres') return null;
   const extra = (o['additionalDetails'] ?? {}) as Json;
   const txt = (...claves: string[]) => {
     for (const c of claves) {

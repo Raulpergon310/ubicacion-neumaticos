@@ -14,17 +14,27 @@
         <label>Nº EPREL
           <span class="con-boton">
             <input name="eprel" inputmode="numeric" autocomplete="off" [ngModel]="f.eprel()" (ngModelChange)="f.eprel.set($event)" />
-            <button type="button" (click)="consultarEprel()" [disabled]="!f.eprel().trim() || eprelEstado() === 'cargando'" aria-label="Traer datos de EPREL">↻</button>
+            <button type="button" (click)="consultarEprel(true)" [disabled]="!f.eprel().trim() || eprelEstado() === 'cargando'" aria-label="Traer datos de EPREL">↻</button>
           </span>
         </label>
       </div>
       @switch (eprelEstado()) {
         @case ('cargando') { <p class="estado-eprel">Consultando EPREL…</p> }
         @case ('ok') { <p class="estado-eprel ok">✓ Datos rellenados desde EPREL. Revisa y da de alta.</p> }
+        @case ('ok-manual') {
+          <p class="estado-eprel aviso">Datos de EPREL nº {{ f.eprel() }}: <strong>{{ f.marca() }} {{ f.modelo() }} · {{ f.medida() }}</strong>.
+            Comprueba que coincide con la etiqueta: el nº impreso junto al QR suele ser la referencia del fabricante,
+            no el nº EPREL (ese sólo va dentro del QR).</p>
+        }
         @case ('no-existe') { <p class="estado-eprel mal">Ese nº no está en EPREL. Rellena los datos a mano.</p> }
+        @case ('no-neumatico') { <p class="estado-eprel mal">Ese nº de EPREL no es de un neumático. Lee el QR o rellena los datos a mano.</p> }
         @case ('sin-conexion') {
           <p class="estado-eprel mal">No se pudo consultar EPREL (¿sin cobertura?).
             <button type="button" class="enlace" (click)="consultarEprel()">Reintentar</button></p>
+        }
+        @case ('sin-servidor') {
+          <p class="estado-eprel mal">EPREL no deja consultarse directamente desde el navegador. Configura la API propia en
+            <a routerLink="/ubicaciones">Ubicaciones → Servidor</a>, o rellena los datos a mano.</p>
         }
       }
       @if (linkEprel() && eprelEstado() !== 'ok') {

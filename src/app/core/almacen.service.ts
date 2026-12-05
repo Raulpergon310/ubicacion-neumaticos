@@ -24,7 +24,7 @@ export type DatosAlta = Omit<Neumatico, 'id' | 'stock' | 'hueco'> & { cantidad: 
 
 export const SIN_ZONA = 'Sin zona';
 
-interface EstadoGuardado {
+export interface EstadoGuardado {
   neumaticos: Neumatico[];
   movimientos: (Omit<Movimiento, 'fecha'> & { fecha: string })[];
   zonas?: string[];
@@ -69,9 +69,22 @@ export class AlmacenService {
     return z;
   });
 
+  /** Todo el estado en forma serializable (lo que se guarda en el dispositivo y en el servidor). */
+  readonly instantanea = computed<EstadoGuardado>(() => ({
+    neumaticos: this._neumaticos(),
+    movimientos: this._movimientos().map((m) => ({ ...m, fecha: m.fecha.toISOString() })),
+    zonas: this._zonas(),
+    ubicaciones: this._ubicaciones(),
+  }));
+
   constructor() {
     if (!this.cargar()) this.restablecer();
     effect(() => this.guardar());
+  }
+
+  /** Sustituye todo el estado (p. ej. con lo que viene del servidor). */
+  importar(e: EstadoGuardado): void {
+    this.aplicar(e);
   }
 
   // ---------- consultas ----------
@@ -272,31 +285,29 @@ export class AlmacenService {
     try {
       const raw = localStorage.getItem(CLAVE_STORAGE);
       if (!raw) return false;
-      const e = JSON.parse(raw) as EstadoGuardado;
-      this._neumaticos.set(e.neumaticos ?? []);
-      this._movimientos.set((e.movimientos ?? []).map((m) => ({ ...m, fecha: new Date(m.fecha) })));
-      if (e.ubicaciones) {
-        this._zonas.set(e.zonas ?? []);
-        this._ubicaciones.set(e.ubicaciones);
-      } else {
-        // Datos de la versión anterior (huecos tipo B-03-2): se conservan como ubicaciones "Sin zona"
-        this._zonas.set([...ZONAS_MOCK]);
-        const codigos = [...new Set((e.neumaticos ?? []).map((n) => n.hueco).filter(Boolean))];
-        this._ubicaciones.set(codigos.map((codigo) => ({ codigo, zona: SIN_ZONA })));
-      }
+      this.aplicar(JSON.parse(raw) as EstadoGuardado);
       return true;
     } catch {
       return false;
     }
   }
 
+  private aplicar(e: EstadoGuardado): void {
+    this._neumaticos.set(e.neumaticos ?? []);
+    this._movimientos.set((e.movimientos ?? []).map((m) => ({ ...m, fecha: new Date(m.fecha) })));
+    if (e.ubicaciones) {
+      this._zonas.set(e.zonas ?? []);
+      this._ubicaciones.set(e.ubicaciones);
+    } else {
+      // Datos de la versión anterior (huecos tipo B-03-2): se conservan como ubicaciones "Sin zona"
+      this._zonas.set([...ZONAS_MOCK]);
+      const codigos = [...new Set((e.neumaticos ?? []).map((n) => n.hueco).filter(Boolean))];
+      this._ubicaciones.set(codigos.map((codigo) => ({ codigo, zona: SIN_ZONA })));
+    }
+  }
+
   private guardar(): void {
-    const e: EstadoGuardado = {
-      neumaticos: this._neumaticos(),
-      movimientos: this._movimientos().map((m) => ({ ...m, fecha: m.fecha.toISOString() })),
-      zonas: this._zonas(),
-      ubicaciones: this._ubicaciones(),
-    };
+    const e = this.instantanea();
     try {
       localStorage.setItem(CLAVE_STORAGE, JSON.stringify(e));
     } catch {

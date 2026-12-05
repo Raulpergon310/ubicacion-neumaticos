@@ -24,6 +24,8 @@ export class Alta {
   /** Query params ?ean= / ?eprel= (withComponentInputBinding). */
   readonly ean = input<string>();
   readonly eprel = input<string>();
+  /** '1' si el nº EPREL se escribió a mano en vez de leer el QR */
+  readonly manual = input<string>();
 
   protected readonly f = {
     ean: signal(''),
@@ -48,7 +50,9 @@ export class Alta {
 
   protected readonly intentado = signal(false);
   /** Estado de la consulta a EPREL */
-  protected readonly eprelEstado = signal<'nada' | 'cargando' | 'ok' | 'no-existe' | 'sin-conexion'>('nada');
+  protected readonly eprelEstado = signal<'nada' | 'cargando' | 'ok' | 'ok-manual' | 'no-existe' | 'no-neumatico' | 'sin-conexion' | 'sin-servidor'>('nada');
+  /** El nº EPREL lo ha escrito alguien (no viene del QR): puede ser otro nº de la etiqueta */
+  private eprelEscrito = false;
   private verificado = false;
   private iniciado = false;
 
@@ -91,21 +95,25 @@ export class Alta {
     this.iniciado = true;
     this.f.ean.set(this.ean() ?? '');
     this.f.eprel.set(this.eprel() ?? '');
+    this.eprelEscrito = this.manual() === '1';
     if (this.f.eprel()) void this.consultarEprel();
   }
 
   /** Rellena el formulario con los datos oficiales de la etiqueta. */
-  async consultarEprel(): Promise<void> {
+  async consultarEprel(escritoEnCampo = false): Promise<void> {
     const n = this.f.eprel().trim();
     if (!n) return;
+    if (escritoEnCampo) this.eprelEscrito = true;
     this.eprelEstado.set('cargando');
     const r = await this.eprelApi.consultar(n);
     if (!r.ok) {
-      this.eprelEstado.set(r.motivo === 'no-existe' ? 'no-existe' : 'sin-conexion');
+      this.eprelEstado.set(
+        r.motivo === 'formato' ? 'no-neumatico' : r.motivo === 'no-existe' || r.motivo === 'sin-servidor' ? r.motivo : 'sin-conexion',
+      );
       return;
     }
     this.rellenar(r.datos);
-    this.eprelEstado.set('ok');
+    this.eprelEstado.set(this.eprelEscrito ? 'ok-manual' : 'ok');
   }
 
   private rellenar(d: DatosEprel): void {

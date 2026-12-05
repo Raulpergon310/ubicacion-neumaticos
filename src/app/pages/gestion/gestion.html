@@ -1,0 +1,131 @@
+<header class="cabeza">
+  <div>
+    <span class="sup">Almacén de neumáticos</span>
+    <h1>Panel de gestión</h1>
+  </div>
+  <div class="acciones">
+    <button type="button" class="btn-sec" (click)="exportar()">Exportar Excel</button>
+    <a routerLink="/alta" class="btn-pri">+ Neumático nuevo</a>
+  </div>
+</header>
+
+<div class="cuerpo">
+  <section class="kpis" aria-label="Resumen">
+    <div class="kpi"><span>Referencias</span><strong>{{ totales().referencias }}</strong></div>
+    <div class="kpi"><span>Unidades en stock</span><strong>{{ totales().unidades }}</strong></div>
+    <div class="kpi"><span>Ubicaciones ocupadas</span><strong>{{ totales().ocupadas }}<small> / {{ totales().ubicaciones }}</small></strong></div>
+    <div class="kpi"><span>Referencias sin stock</span><strong>{{ totales().sinStock }}</strong></div>
+    <div class="kpi" [class.alerta]="totales().viejos > 0"><span>DOT de más de 5 años</span><strong>{{ totales().viejos }}</strong></div>
+  </section>
+
+  <div class="columnas">
+    <section class="inventario tarjeta" aria-labelledby="t-inv">
+      <div class="barra">
+        <h2 id="t-inv">Inventario</h2>
+        <input type="search" placeholder="Medida, marca, modelo, EAN o ubicación" aria-label="Buscar"
+          [ngModel]="texto()" (ngModelChange)="texto.set($event)" />
+        <select aria-label="Temporada" [ngModel]="temporada()" (ngModelChange)="temporada.set($event)">
+          <option value="">Todas las temporadas</option>
+          @for (t of temporadas; track t[0]) { <option [value]="t[0]">{{ t[1] }}</option> }
+        </select>
+        <select aria-label="Zona" [ngModel]="zona()" (ngModelChange)="zona.set($event)">
+          <option value="">Todas las zonas</option>
+          @for (z of almacen.zonasVisibles(); track z) { <option [value]="z">{{ z }}</option> }
+        </select>
+        <label class="check"><input type="checkbox" [ngModel]="soloStock()" (ngModelChange)="soloStock.set($event)" /> Sólo con stock</label>
+        <span class="resumen" aria-live="polite">{{ resumenFiltro() }}</span>
+      </div>
+
+      <div class="tabla-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th [attr.aria-sort]="ariaSort('medida')"><button type="button" (click)="ordenar('medida')">Medida {{ flecha('medida') }}</button></th>
+              <th [attr.aria-sort]="ariaSort('marca')"><button type="button" (click)="ordenar('marca')">Marca / modelo {{ flecha('marca') }}</button></th>
+              <th [attr.aria-sort]="ariaSort('temporada')"><button type="button" (click)="ordenar('temporada')">Temporada {{ flecha('temporada') }}</button></th>
+              <th [attr.aria-sort]="ariaSort('ean')"><button type="button" (click)="ordenar('ean')">EAN / EPREL {{ flecha('ean') }}</button></th>
+              <th [attr.aria-sort]="ariaSort('hueco')"><button type="button" (click)="ordenar('hueco')">Ubicación {{ flecha('hueco') }}</button></th>
+              <th [attr.aria-sort]="ariaSort('zona')"><button type="button" (click)="ordenar('zona')">Zona {{ flecha('zona') }}</button></th>
+              <th [attr.aria-sort]="ariaSort('dot')" class="num"><button type="button" (click)="ordenar('dot')">DOT {{ flecha('dot') }}</button></th>
+              <th [attr.aria-sort]="ariaSort('stock')" class="num"><button type="button" (click)="ordenar('stock')">Stock {{ flecha('stock') }}</button></th>
+              <th><span class="sr-only">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (n of filas(); track n.id) {
+              <tr [class.sin-stock]="n.stock === 0">
+                <td class="medida">{{ n.medidaTexto }}</td>
+                <td><strong>{{ n.marca }}</strong> {{ n.modelo }}</td>
+                <td><span class="temp" [attr.data-t]="n.temporada">{{ TEMPORADAS[n.temporada] }}</span></td>
+                <td class="cod">{{ n.ean || '—' }}<br /><small>{{ n.eprel ? 'EPREL ' + n.eprel : '' }}</small></td>
+                <td>
+                  @if (moviendo() === n.id) {
+                    <form class="mover" (ngSubmit)="confirmarMover()">
+                      <input name="destino" list="lista-ubicaciones" aria-label="Nueva ubicación" autofocus
+                        [ngModel]="destino()" (ngModelChange)="destino.set($event)" (keydown.escape)="moviendo.set(null)" />
+                      <button type="submit" aria-label="Guardar ubicación">✓</button>
+                    </form>
+                  } @else {
+                    <button type="button" class="chip" title="Cambiar de ubicación" (click)="empezarMover(n)">{{ n.hueco || '—' }}</button>
+                  }
+                </td>
+                <td class="zona">{{ n.zona }}</td>
+                <td class="num" [class.viejo]="n.viejo" [title]="n.viejo ? 'Más de 5 años: sacar primero' : ''">{{ n.dotAnio ?? '—' }}</td>
+                <td class="num">
+                  <span class="stock">
+                    <button type="button" [attr.aria-label]="'Quitar una unidad de ' + n.medidaTexto" [disabled]="n.stock === 0" (click)="cambiar(n.id, -1)">−</button>
+                    <strong>{{ n.stock }}</strong>
+                    <button type="button" [attr.aria-label]="'Añadir una unidad de ' + n.medidaTexto" (click)="cambiar(n.id, 1)">+</button>
+                  </span>
+                </td>
+                <td><a [routerLink]="['/neumatico', n.id]" class="ficha">Ficha</a></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="9" class="vacio">No hay neumáticos con esos filtros. <button type="button" class="enlace" (click)="limpiar()">Quitar filtros</button></td></tr>
+            }
+          </tbody>
+        </table>
+        <datalist id="lista-ubicaciones">
+          @for (u of almacen.ubicaciones(); track u.codigo) { <option [value]="u.codigo">{{ u.zona }}</option> }
+        </datalist>
+      </div>
+    </section>
+
+    <aside class="lateral">
+      <section class="tarjeta bloque">
+        <h2>Servidor</h2>
+        <app-servidor />
+      </section>
+
+      <section class="tarjeta bloque">
+        <h2>Unidades por zona</h2>
+        <ul class="zonas">
+          @for (z of porZona(); track z.zona) {
+            <li>
+              <button type="button" (click)="zona.set(zona() === z.zona ? '' : z.zona)" [attr.aria-pressed]="zona() === z.zona">
+                <span class="nombre">{{ z.zona }}</span><span class="uds">{{ z.uds }}</span>
+                <span class="barra-z"><span [style.width.%]="z.pct"></span></span>
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="tarjeta bloque">
+        <h2>Últimos movimientos</h2>
+        <ol class="movs">
+          @for (m of movimientos(); track $index) {
+            <li>
+              <span class="cant" [class.sale]="m.cantidad < 0">{{ m.cantidad > 0 ? '+' : '−' }}{{ m.cantidad < 0 ? -m.cantidad : m.cantidad }}</span>
+              <span class="que">{{ m.n ? m.n.anchoPerfil + ' R' + m.n.llanta + ' · ' + m.n.marca : m.neumaticoId }}</span>
+              <span class="donde">{{ m.hueco }}</span>
+              <time>{{ m.fecha.toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) }}</time>
+            </li>
+          } @empty {
+            <li class="vacio">Todavía no hay movimientos.</li>
+          }
+        </ol>
+      </section>
+    </aside>
+  </div>
+</div>

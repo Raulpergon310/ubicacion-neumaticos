@@ -145,6 +145,7 @@ export class Lector implements OnDestroy {
   private temporizador?: ReturnType<typeof setTimeout>;
   private temporizadorAviso?: ReturnType<typeof setTimeout>;
   private generacion = 0;
+  private ultimaBarra?: { texto: string; t: number };
 
   constructor() {
     effect(() => {
@@ -319,6 +320,15 @@ export class Lector implements OnDestroy {
     if (!valido) {
       if (tipo === 'qr' && !esEprel) this.avisar('Ese QR no es el de la etiqueta UE. Apunta al QR junto a «ENERG».');
       return false;
+    }
+    // Un código de barras con brillos o arrugado puede leerse mal y aun así cuadrar el dígito de control
+    // (probado con una etiqueta Sailun: 8848116037129 salió como 808446037129). Se acepta sólo si sale
+    // igual dos veces seguidas. El QR lleva corrección de errores y se acepta a la primera.
+    if (tipo === 'barras') {
+      const ahora = Date.now();
+      const repetido = this.ultimaBarra?.texto === texto && ahora - this.ultimaBarra.t < 2500;
+      this.ultimaBarra = { texto, t: ahora };
+      if (!repetido) return false;
     }
     if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(80);
     this.parar();
